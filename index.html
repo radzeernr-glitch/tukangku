@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C94F1A">
+<title>TukangKu — Tukang Tempatan Anda</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --burnt:#C94F1A;--burnt-dk:#9E3A10;--burnt-lt:#F4C4AA;--burnt-bg:#FDF0E8;
+  --cream:#FAF7F2;--cream2:#F2EDE4;--cream3:#E8E0D2;
+  --ink:#1A1410;--ink2:#4A3F35;--ink3:#8C7B6E;--white:#FFFCF8;
+  --green:#2A6640;--green-bg:#E4F2EA;--green-txt:#1C4A2C;
+  --red:#8A2020;--red-bg:#F9E4E4;--red-txt:#5C1414;
+  --blue:#1A4A8A;--blue-bg:#E4EEFA;--blue-txt:#0E2E5C;
+  --gold:#B8860B;--gold-bg:#FFF8E1;--gold-txt:#7A5800;
+  --purple:#5B2D8E;--purple-bg:#F0E8FA;--purple-txt:#3D1D6B;
+  --r:16px;--r-sm:10px;--r-xs:6px;
+  --shadow:0 2px 16px rgba(26,20,16,.07);
+  --shadow-md:0 4px 24px rgba(26,20,16,.10);
+  --shadow-lg:0 8px 40px rgba(26,20,16,.14);
+}
+html{font-size:15px}
+body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* NAV */
+.topnav{background:var(--white);border-bottom:1px solid var(--cream3);padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:200;box-shadow:var(--shadow)}
+.logo{display:flex;align-items:center;gap:8px;cursor:pointer}
+.logo-icon{width:32px;height:32px;border-radius:9px;background:var(--burnt);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.logo-txt{font-size:17px;font-weight:700;color:var(--ink)}.logo-txt span{color:var(--burnt)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.nav-pill{display:flex;align-items:center;gap:6px;background:var(--cream2);border:1px solid var(--cream3);border-radius:50px;padding:4px 12px 4px 4px;font-size:13px;color:var(--ink2);font-weight:500}
+.nav-av{width:24px;height:24px;border-radius:50%;background:var(--burnt);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav-points{display:flex;align-items:center;gap:4px;background:var(--gold-bg);border:1px solid #F5DFA0;border-radius:50px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--gold-txt)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:50px;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid transparent;font-family:'Sora',sans-serif;transition:all .18s;white-space:nowrap}
+.btn-primary{background:var(--burnt);color:#fff;border-color:var(--burnt);box-shadow:0 2px 10px rgba(201,79,26,.3)}
+.btn-primary:hover{background:var(--burnt-dk)}
+.btn-primary:disabled{background:#ccc;border-color:#ccc;cursor:not-allowed;box-shadow:none}
+.btn-outline{background:transparent;color:var(--ink);border-color:var(--cream3)}
+.btn-outline:hover{background:var(--cream2)}
+.btn-danger{background:var(--red-bg);color:var(--red-txt);border-color:var(--red-bg)}
+.btn-danger:hover{background:#f5c6c6}
+.btn-green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-gold{background:var(--gold-bg);color:var(--gold-txt);border-color:#F5DFA0}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-full{width:100%}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--cream3);display:flex;justify-content:space-around;padding:6px 0 env(safe-area-inset-bottom,6px);z-index:200;box-shadow:0 -4px 20px rgba(26,20,16,.06)}
+.bni{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 12px;cursor:pointer;font-size:9px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.3px;border:none;background:none;font-family:'Sora',sans-serif;transition:color .15s}
+.bni i{font-size:19px}
+.bni.active{color:var(--burnt)}
+
+/* PAGES */
+.page{display:none;max-width:780px;margin:0 auto;padding:20px 14px 90px;animation:fadeUp .22s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* AUTH */
+.auth-wrap{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;padding:20px 14px}
+.auth-card{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:28px 24px;width:100%;max-width:400px;box-shadow:var(--shadow-md)}
+.auth-logo{width:52px;height:52px;border-radius:14px;background:var(--burnt);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;margin:0 auto 14px;box-shadow:0 4px 14px rgba(201,79,26,.3)}
+.auth-card h2{font-size:20px;font-weight:700;text-align:center;margin-bottom:4px}
+.auth-card .sub{font-size:13px;color:var(--ink3);text-align:center;margin-bottom:20px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fg label{font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.3px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 13px;border:1.5px solid var(--cream3);border-radius:var(--r-sm);font-size:14px;color:var(--ink);background:var(--cream);font-family:'Sora',sans-serif;outline:none;transition:border-color .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--burnt);background:var(--white);box-shadow:0 0 0 3px rgba(201,79,26,.08)}
+.fg textarea{resize:vertical;min-height:80px;line-height:1.5}
+.err{background:var(--red-bg);color:var(--red-txt);border:1px solid #F5C6C6;border-radius:var(--r-xs);padding:9px 13px;font-size:13px;margin-bottom:12px;display:none}
+.err.show{display:block}
+.auth-sw{text-align:center;font-size:13px;color:var(--ink3);margin-top:14px}
+.auth-sw a{color:var(--burnt);cursor:pointer;font-weight:600}
+.role-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.role-opt{border:1.5px solid var(--cream3);border-radius:var(--r-sm);padding:14px 10px;text-align:center;cursor:pointer;transition:all .15s;background:var(--cream)}
+.role-opt.sel{border-color:var(--burnt);background:var(--burnt-bg)}
+.role-opt .ri{font-size:26px;margin-bottom:6px}
+.role-opt .rn{font-size:13px;font-weight:700;color:var(--ink)}
+.role-opt .rd{font-size:11px;color:var(--ink3);margin-top:2px}
+.role-opt.sel .rn{color:var(--burnt)}
+
+/* HERO */
+.hero{background:var(--ink);border-radius:var(--r);padding:24px 20px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:var(--burnt);opacity:.15}
+.hero h1{font-size:20px;font-weight:800;color:#fff;margin-bottom:5px;position:relative}
+.hero p{font-size:13px;color:#A89F96;margin-bottom:16px;position:relative}
+.hero-search{display:flex;gap:8px}
+.hero-search input{flex:1;padding:10px 15px;border-radius:50px;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-family:'Sora',sans-serif;outline:none}
+.hero-search input::placeholder{color:rgba(255,255,255,.4)}
+.hero-search input:focus{background:rgba(255,255,255,.18)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r-sm);padding:12px;text-align:center}
+.stat .sv{font-size:22px;font-weight:800;color:var(--burnt)}
+.stat .sl{font-size:11px;color:var(--ink3);margin-top:2px;font-weight:500}
+
+/* FILTER */
+.filter-panel{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.filter-group label{font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.3px;display:flex;align-items:center;gap:4px;margin-bottom:5px}
+.fsel{padding:8px 10px;border:1.5px solid var(--cream3);border-radius:var(--r-sm);font-size:13px;color:var(--ink);background:var(--cream);font-family:'Sora',sans-serif;outline:none;cursor:pointer;width:100%;transition:border-color .15s}
+.fsel:focus{border-color:var(--burnt)}
+
+/* CHIPS */
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;margin-bottom:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:50px;border:1.5px solid var(--cream3);background:var(--white);font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap;transition:all .15s;font-family:'Sora',sans-serif}
+.chip.active{background:var(--burnt);border-color:var(--burnt);color:#fff}
+
+/* FIXER CARDS */
+.fixer-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fcard{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);transition:all .18s;cursor:pointer}
+.fcard:hover{border-color:var(--burnt-lt);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.fcard-img{width:100%;height:130px;background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;overflow:hidden}
+.fcard-img img{width:100%;height:100%;object-fit:cover}
+.avail-dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;border:2px solid #fff}
+.dot-y{background:var(--green)}.dot-n{background:var(--red-txt)}
+.badge-pin{position:absolute;top:8px;left:8px;font-size:18px}
+.fcard-body{padding:11px 12px}
+.fcard-av-row{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.fcard-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.fcard-name{font-size:13px;font-weight:700;color:var(--ink);line-height:1.2}
+.fcard-spec{font-size:11px;color:var(--ink3)}
+.fcard-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.fcard-rating{font-size:12px;color:var(--ink2);font-weight:600}
+.fcard-rating span{color:#F5A623}
+.fcard-price{font-size:13px;font-weight:800;color:var(--burnt)}
+.fcard-area{font-size:11px;color:var(--ink3);margin-bottom:7px}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--green);color:#fff;padding:7px;border-radius:var(--r-xs);font-size:12px;font-weight:700;cursor:pointer;border:none;width:100%;font-family:'Sora',sans-serif;transition:background .15s}
+.wa-btn:hover{background:#1f4f30}
+
+/* FIXER DETAIL */
+.fdetail-cover{width:100%;height:200px;background:var(--cream2);border-radius:var(--r);overflow:hidden;margin-bottom:14px;display:flex;align-items:center;justify-content:center;font-size:60px}
+.fdetail-cover img{width:100%;height:100%;object-fit:cover}
+.fdetail-card{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:12px}
+.fdetail-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.fdetail-av{width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
+.fdetail-name{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.fdetail-spec{font-size:13px;color:var(--ink3);margin-bottom:5px}
+.fdetail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.fdetail-stat{background:var(--cream2);border-radius:var(--r-sm);padding:10px;text-align:center}
+.fdetail-stat .dsv{font-size:18px;font-weight:800;color:var(--burnt)}
+.fdetail-stat .dsl{font-size:10px;color:var(--ink3);font-weight:600}
+.portfolio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.port-img{border-radius:var(--r-xs);aspect-ratio:1;object-fit:cover;width:100%;cursor:pointer;background:var(--cream2);display:flex;align-items:center;justify-content:center}
+.port-img img{width:100%;height:100%;object-fit:cover;border-radius:var(--r-xs)}
+.review-card{background:var(--cream2);border-radius:var(--r-sm);padding:12px;margin-bottom:8px}
+.review-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.reviewer{font-size:13px;font-weight:600}
+.review-stars{color:#F5A623;font-size:12px}
+.review-txt{font-size:13px;color:var(--ink2);line-height:1.5}
+.review-date{font-size:11px;color:var(--ink3);margin-top:3px}
+
+/* POINTS & BADGE */
+.points-banner{background:linear-gradient(135deg,#7A5800,#B8860B);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.points-banner::before{content:'⭐';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:48px;opacity:.15}
+.points-left h3{font-size:13px;font-weight:600;color:rgba(255,255,255,.7);margin-bottom:4px}
+.points-left .pnum{font-size:32px;font-weight:800;color:#fff;line-height:1}
+.points-left .psub{font-size:11px;color:rgba(255,255,255,.6);margin-top:3px}
+.redeem-btn{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:50px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;backdrop-filter:blur(4px);transition:background .15s}
+.redeem-btn:hover{background:rgba(255,255,255,.3)}
+.badge-card{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.badge-card h3{font-size:14px;font-weight:700;margin-bottom:12px}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badge-item{text-align:center;padding:12px 8px;border-radius:var(--r-sm);border:1.5px solid var(--cream3);background:var(--cream)}
+.badge-item.earned{border-color:var(--gold);background:var(--gold-bg)}
+.badge-icon{font-size:28px;display:block;margin-bottom:5px}
+.badge-name{font-size:11px;font-weight:700;color:var(--ink2)}
+.badge-item.earned .badge-name{color:var(--gold-txt)}
+.badge-req{font-size:10px;color:var(--ink3);margin-top:2px}
+.leaderboard-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--cream3)}
+.leaderboard-row:last-child{border-bottom:none}
+.lb-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.lb-1{background:#FFD700;color:#7A5800}
+.lb-2{background:#C0C0C0;color:#444}
+.lb-3{background:#CD7F32;color:#fff}
+.lb-other{background:var(--cream2);color:var(--ink3)}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-size:13px;font-weight:600;color:var(--ink)}
+.lb-sub{font-size:11px;color:var(--ink3)}
+.lb-val{font-size:14px;font-weight:800;color:var(--burnt)}
+.voucher-card{background:linear-gradient(135deg,var(--burnt-bg),#fff);border:1.5px dashed var(--burnt-lt);border-radius:var(--r-sm);padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.voucher-icon{font-size:28px;flex-shrink:0}
+.voucher-info{flex:1}
+.voucher-code{font-size:14px;font-weight:800;color:var(--burnt);letter-spacing:1px}
+.voucher-desc{font-size:12px;color:var(--ink3);margin-top:2px}
+.voucher-exp{font-size:11px;color:var(--ink3);margin-top:4px}
+.voucher-used{opacity:.5}
+.pt-history{display:flex;flex-direction:column;gap:8px}
+.pt-row{display:flex;align-items:center;gap:10px;padding:10px;background:var(--cream2);border-radius:var(--r-sm)}
+.pt-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.pt-earn{background:var(--green-bg)}
+.pt-redeem{background:var(--red-bg)}
+.pt-adjust{background:var(--blue-bg)}
+.pt-info{flex:1}
+.pt-reason{font-size:13px;font-weight:500;color:var(--ink)}
+.pt-date{font-size:11px;color:var(--ink3)}
+.pt-val{font-size:14px;font-weight:800}
+.pt-val.earn{color:var(--green)}
+.pt-val.redeem{color:var(--red-txt)}
+.pt-val.adjust{color:var(--blue)}
+
+/* SHARE */
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ba-slot{border:2px dashed var(--cream3);border-radius:var(--r-sm);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;background:var(--cream);position:relative;overflow:hidden}
+.ba-slot:hover{border-color:var(--burnt);background:var(--burnt-bg)}
+.ba-slot.filled{border-style:solid;border-color:var(--green)}
+.ba-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--r-sm) - 2px)}
+.ba-slot-label{position:absolute;bottom:0;left:0;right:0;background:rgba(26,20,16,.6);color:#fff;font-size:11px;font-weight:700;padding:5px;text-align:center}
+.ba-slot-icon{font-size:28px;margin-bottom:6px;color:var(--ink3)}
+.ba-slot-txt{font-size:11px;color:var(--ink3);font-weight:600}
+.share-card-preview{background:linear-gradient(135deg,#1A1410 0%,#2D1F14 100%);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;margin-bottom:12px}
+.share-card-preview::before{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:var(--burnt);opacity:.2}
+.sc-logo{display:flex;align-items:center;gap:7px;margin-bottom:14px;position:relative}
+.sc-logo-icon{width:26px;height:26px;border-radius:7px;background:var(--burnt);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
+.sc-logo-txt{font-size:13px;font-weight:800;color:#fff}
+.sc-logo-txt span{color:var(--burnt-lt)}
+.sc-imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;position:relative}
+.sc-img{border-radius:var(--r-sm);overflow:hidden;aspect-ratio:1;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:24px}
+.sc-img img{width:100%;height:100%;object-fit:cover}
+.sc-arrow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--burnt);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.sc-title{font-size:15px;font-weight:800;color:#fff;margin-bottom:3px;position:relative}
+.sc-sub{font-size:11px;color:rgba(255,255,255,.6);margin-bottom:8px;position:relative}
+.sc-tags{display:flex;gap:5px;flex-wrap:wrap;position:relative}
+.sc-tag{font-size:10px;font-weight:600;padding:3px 8px;border-radius:50px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+.sc-tag.hl{background:var(--burnt);color:#fff}
+.sc-bottom{background:rgba(255,255,255,.06);padding:10px 20px;margin:-20px -20px -20px;margin-top:14px;display:flex;align-items:center;justify-content:space-between}
+.sc-bottom-txt{font-size:10px;color:rgba(255,255,255,.4)}
+.sc-bottom-link{font-size:11px;font-weight:700;color:var(--burnt-lt)}
+.share-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:var(--r-sm);font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:'Sora',sans-serif}
+.sbtn-wa{background:#25D366;color:#fff}
+.sbtn-fb{background:#1877F2;color:#fff}
+.sbtn-ig{background:linear-gradient(135deg,#833AB4,#FD1D1D,#FCAF45);color:#fff}
+.sbtn-copy{background:var(--cream2);color:var(--ink);border:1px solid var(--cream3)}
+.caption-box{background:var(--cream2);border:1px solid var(--cream3);border-radius:var(--r-sm);padding:12px;margin-bottom:12px;font-size:13px;color:var(--ink2);line-height:1.6;position:relative}
+.caption-copy-btn{position:absolute;top:8px;right:8px;background:var(--white);border:1px solid var(--cream3);border-radius:var(--r-xs);padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer;color:var(--ink2);font-family:'Sora',sans-serif}
+
+/* TUKANG SETUP */
+.setup-card{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:12px}
+.setup-card h3{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.cat-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.co{border:1.5px solid var(--cream3);border-radius:var(--r-sm);padding:9px 6px;text-align:center;cursor:pointer;transition:all .15s;background:var(--cream)}
+.co .ci{font-size:20px;display:block;margin-bottom:3px}
+.co .cn{font-size:11px;font-weight:600;color:var(--ink2)}
+.co.sel{border-color:var(--burnt);background:var(--burnt-bg)}
+.co.sel .cn{color:var(--burnt)}
+.img-upload{border:2px dashed var(--cream3);border-radius:var(--r-sm);padding:18px;text-align:center;cursor:pointer;transition:all .15s;background:var(--cream)}
+.img-upload:hover{border-color:var(--burnt);background:var(--burnt-bg)}
+.img-upload i{font-size:26px;color:var(--ink3);display:block;margin-bottom:6px}
+.img-upload p{font-size:12px;color:var(--ink3)}
+.img-upload.has-img{border-color:var(--green);background:var(--green-bg)}
+.portfolio-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pp-wrap{position:relative}
+.pp-img{width:70px;height:70px;border-radius:var(--r-xs);object-fit:cover;border:1px solid var(--cream3)}
+.pp-del{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--red-txt);color:#fff;border:none;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center}
+.avail-toggle{display:flex;align-items:center;justify-content:space-between;background:var(--cream2);border-radius:var(--r-sm);padding:12px 14px}
+.toggle{width:44px;height:24px;border-radius:12px;border:none;cursor:pointer;transition:background .2s;position:relative;flex-shrink:0}
+.toggle.on{background:var(--green)}.toggle.off{background:var(--cream3)}
+.toggle::after{content:'';position:absolute;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.toggle.on::after{left:23px}.toggle.off::after{left:3px}
+.autocomplete-wrap{position:relative}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:var(--white);border:1.5px solid var(--burnt);border-top:none;border-radius:0 0 var(--r-sm) var(--r-sm);z-index:100;box-shadow:var(--shadow-md);max-height:200px;overflow-y:auto}
+.autocomplete-item{padding:10px 14px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:10px;transition:background .12s}
+.autocomplete-item:hover{background:var(--burnt-bg)}
+.autocomplete-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.autocomplete-name{font-weight:600;color:var(--ink)}
+.autocomplete-spec{font-size:11px;color:var(--ink3)}
+
+/* ADMIN */
+.admin-wrap{max-width:780px;margin:0 auto}
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.mcard{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r-sm);padding:14px;box-shadow:var(--shadow)}
+.mcard .mv{font-size:26px;font-weight:800;color:var(--burnt)}
+.mcard .ml{font-size:11px;color:var(--ink3);margin-top:3px}
+.mcard .md{font-size:11px;font-weight:600;margin-top:5px}
+.md-up{color:var(--green)}.md-dn{color:var(--red-txt)}
+.data-card{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.data-card h3{font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.dtbl{width:100%;border-collapse:collapse;font-size:12px}
+.dtbl th{text-align:left;font-size:10px;font-weight:700;color:var(--ink3);padding:0 0 8px;border-bottom:1px solid var(--cream3);text-transform:uppercase;letter-spacing:.4px}
+.dtbl td{padding:9px 4px;border-bottom:1px solid var(--cream3);color:var(--ink2);vertical-align:middle}
+.dtbl tr:last-child td{border-bottom:none}
+.ucell{display:flex;align-items:center;gap:7px}
+.mav{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.atabs{display:flex;gap:3px;background:var(--cream2);border-radius:var(--r-sm);padding:3px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.atabs::-webkit-scrollbar{display:none}
+.atab{padding:6px 12px;border-radius:var(--r-xs);font-size:12px;font-weight:600;cursor:pointer;color:var(--ink3);border:none;background:transparent;font-family:'Sora',sans-serif;white-space:nowrap;transition:all .15s}
+.atab.active{background:var(--white);color:var(--ink);box-shadow:var(--shadow)}
+.action-btns{display:flex;gap:4px;flex-wrap:wrap}
+.act-btn{padding:4px 8px;border-radius:50px;font-size:10px;font-weight:700;cursor:pointer;border:none;font-family:'Sora',sans-serif;white-space:nowrap}
+.act-suspend{background:var(--amber-bg,#FDF0CC);color:#8A5C10}
+.act-activate{background:var(--green-bg);color:var(--green-txt)}
+.act-msg{background:var(--blue-bg);color:var(--blue-txt)}
+.act-pts{background:var(--purple-bg);color:var(--purple-txt)}
+
+/* PROFILE */
+.prof-header{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:18px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);margin-bottom:12px}
+.prof-av{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:var(--burnt);color:#fff;flex-shrink:0}
+.prof-name{font-size:17px;font-weight:700}
+.prof-sub{font-size:12px;color:var(--ink3);margin-top:2px}
+.prof-section{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:10px}
+.prof-section h3{font-size:13px;font-weight:700;margin-bottom:12px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--cream3);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.ik{color:var(--ink3);font-size:12px}.iv{color:var(--ink);font-weight:500}
+
+/* MISC */
+.pill{font-size:10px;font-weight:700;padding:3px 9px;border-radius:50px}
+.pill-active{background:var(--green-bg);color:var(--green-txt)}
+.pill-suspended{background:var(--red-bg);color:var(--red-txt)}
+.pill-new{background:var(--burnt-bg);color:var(--burnt)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sh h2{font-size:15px;font-weight:700}
+.sh span{font-size:12px;color:var(--ink3)}
+.empty{text-align:center;padding:36px 16px;color:var(--ink3)}
+.empty i{font-size:34px;display:block;margin-bottom:10px;opacity:.3}
+.empty p{font-size:13px}
+.spinner-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px;gap:10px;color:var(--ink3)}
+.sp{width:30px;height:30px;border:3px solid var(--cream3);border-top-color:var(--burnt);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:50px;font-size:13px;font-weight:500;z-index:999;opacity:0;transition:all .3s ease;white-space:nowrap;box-shadow:var(--shadow-lg);pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(26,20,16,.5);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--r);padding:22px 20px;width:100%;max-width:380px;box-shadow:var(--shadow-lg);position:relative;animation:mIn .2s ease;margin:auto}
+@keyframes mIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:5px}
+.modal .msub{font-size:13px;color:var(--ink3);margin-bottom:14px}
+.mcl{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;border:none;background:var(--cream2);cursor:pointer;font-size:13px;color:var(--ink2);display:flex;align-items:center;justify-content:center}
+.star-row{display:flex;gap:4px;margin:8px 0}
+.star-pick{font-size:28px;cursor:pointer;color:var(--cream3);transition:color .1s}
+.star-pick.on{color:#F5A623}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card-section{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.card-section h3{font-size:14px;font-weight:700;margin-bottom:12px}
+@media(max-width:480px){
+  .fixer-grid{grid-template-columns:1fr}
+  .two-col,.mgrid{grid-template-columns:1fr 1fr}
+  .filter-grid{grid-template-columns:1fr 1fr}
+  .badge-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+.msg-card{background:var(--wh);border:1px solid var(--cr3);border-radius:var(--r);padding:16px;margin-bottom:10px;box-shadow:var(--s);cursor:pointer;transition:all .15s}
+.msg-card.unread{border-left:3px solid var(--o);background:var(--ob)}
+.msg-card:hover{box-shadow:var(--sm)}
+.msg-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.msg-subject{font-size:14px;font-weight:700;color:var(--ink)}
+.msg-date{font-size:11px;color:var(--ink3);flex-shrink:0;margin-left:8px}
+.msg-from{font-size:11px;color:var(--o);font-weight:600;margin-bottom:5px}
+.msg-body{font-size:13px;color:var(--ink2);line-height:1.6}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="logo" onclick="goHome()">
+    <div class="logo-icon"><i class="fa-solid fa-wrench"></i></div>
+    <div class="logo-txt">Tukang<span>Ku</span></div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-points" id="nav-points" style="display:none">⭐ <span id="nav-pts">0</span></div>
+    <div class="nav-pill" id="nav-pill" style="display:none">
+      <div class="nav-av" id="nav-av"></div>
+      <span id="nav-name"></span>
+    </div>
+    <!-- Guest buttons -->
+    <div id="guest-nav-btns" style="display:flex;gap:6px">
+      <button class="btn btn-outline btn-sm" onclick="showPage('login')" style="border-color:var(--cream3);font-size:12px">Log Masuk</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('register')" style="font-size:12px">Daftar</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== LOGIN ===== -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo"><i class="fa-solid fa-wrench"></i></div>
+      <h2>Log Masuk</h2>
+      <p class="sub">Cari tukang berdekatan anda</p>
+      <div class="err" id="lerr"></div>
+      <div class="fg"><label>Emel</label><input type="email" id="l-email" placeholder="anda@emel.com"></div>
+      <div class="fg"><label>Kata Laluan</label><input type="password" id="l-pass" placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-full" id="login-btn" onclick="doLogin()"><i class="fa-solid fa-right-to-bracket"></i> Log Masuk</button>
+      <div class="auth-sw">Belum ada akaun? <a onclick="showPage('register')">Daftar sekarang</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REGISTER ===== -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo"><i class="fa-solid fa-user-plus"></i></div>
+      <h2>Daftar Akaun</h2>
+      <p class="sub">Sertai TukangKu — percuma!</p>
+      <div class="err" id="rerr"></div>
+      <div class="fg"><label>Nama Penuh</label><input type="text" id="r-name" placeholder="Nama penuh anda"></div>
+      <div class="fg"><label>Emel</label><input type="email" id="r-email" placeholder="anda@emel.com"></div>
+      <div class="fg"><label>Kata Laluan</label><input type="password" id="r-pass" placeholder="Min. 6 aksara"></div>
+      <div class="fg"><label>No. WhatsApp</label>
+      <div style="display:flex;align-items:center;border:1.5px solid var(--cream3);border-radius:var(--r-sm);overflow:hidden;background:var(--cream);transition:border-color .15s" id="rphone-wrap">
+        <div style="padding:10px 12px;background:var(--cream2);border-right:1.5px solid var(--cream3);font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap;display:flex;align-items:center;gap:5px">
+          🇲🇾 +60
+        </div>
+        <input type="tel" id="r-phone" placeholder="12-345 6789"
+          style="border:none;border-radius:0;background:transparent;flex:1;outline:none;padding:10px 12px;font-size:14px;font-family:'Sora',sans-serif;color:var(--ink)"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+          onfocus="document.getElementById('rphone-wrap').style.borderColor='var(--burnt)'"
+          onblur="document.getElementById('rphone-wrap').style.borderColor='var(--cream3)'">
+      </div>
+      <div style="font-size:11px;color:var(--ink3);margin-top:4px">Contoh: 123456789 (tanpa sifar pertama)</div>
+    </div>
+      <div class="fg"><label>Kawasan</label><input type="text" id="r-area" placeholder="e.g. Tawau, Sabah" value="Tawau, Sabah"></div>
+      <div class="fg"><label>Saya adalah...</label>
+        <div class="role-row">
+          <div class="role-opt sel" id="rc" onclick="selRole('client')"><div class="ri">🙋</div><div class="rn">Pelanggan</div><div class="rd">Nak cari tukang</div></div>
+          <div class="role-opt" id="rf" onclick="selRole('fixer')"><div class="ri">🔧</div><div class="rn">Tukang</div><div class="rd">Tawarkan khidmat</div></div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="reg-btn" onclick="doRegister()"><i class="fa-solid fa-user-plus"></i> Daftar Sekarang</button>
+      <div class="auth-sw">Sudah ada akaun? <a onclick="showPage('login')">Log masuk</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>Cari Tukang Berdekatan 🔨</h1>
+    <p>Semak profil & gambar kerja tukang tempatan anda. Log masuk untuk menghubungi.</p>
+    <div class="hero-search">
+      <input type="text" id="search-in" placeholder="Cari nama atau kemahiran..." oninput="renderFixers()">
+      <button class="btn btn-primary" style="padding:10px 16px;font-size:13px"><i class="fa-solid fa-search"></i></button>
+    </div>
+  </div>
+  <div id="guest-cta" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+    <div style="background:var(--white);border-radius:var(--r);padding:14px 16px;flex:1;min-width:200px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)">
+      <div style="font-size:24px">🙋</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px">Pelanggan?</div>
+        <div style="font-size:11px;color:var(--ink3)">Daftar untuk hubungi tukang terus</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('rc').click();showPage('register')">Daftar</button>
+    </div>
+    <div style="background:var(--white);border-radius:var(--r);padding:14px 16px;flex:1;min-width:200px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)">
+      <div style="font-size:24px">🔧</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px">Tukang?</div>
+        <div style="font-size:11px;color:var(--ink3)">Daftar & mula terima kerja</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('rf').click();showPage('register')">Daftar</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="sv" id="st-fixers">–</div><div class="sl">Tukang Aktif</div></div>
+    <div class="stat"><div class="sv" id="st-reviews">–</div><div class="sl">Ulasan</div></div>
+    <div class="stat"><div class="sv" id="st-rating">–</div><div class="sl">Purata Rating</div></div>
+  </div>
+  <div class="filter-panel">
+    <div class="chips" id="cat-chips" style="margin-bottom:10px"></div>
+    <div class="filter-grid">
+      <div class="filter-group"><label><i class="fa-solid fa-location-dot"></i> Kawasan</label>
+        <select class="fsel" id="f-area" onchange="renderFixers()">
+          <option value="">Semua</option>
+          <option value="Tawau">Tawau</option>
+          <option value="Semporna">Semporna</option>
+          <option value="Lahad Datu">Lahad Datu</option>
+          <option value="Sandakan">Sandakan</option>
+          <option value="Kota Kinabalu">Kota Kinabalu</option>
+        </select>
+      </div>
+      <div class="filter-group"><label><i class="fa-solid fa-dollar-sign"></i> Harga Max</label>
+        <select class="fsel" id="f-price" onchange="renderFixers()">
+          <option value="">Semua</option>
+          <option value="50">≤ RM 50</option>
+          <option value="80">≤ RM 80</option>
+          <option value="100">≤ RM 100</option>
+          <option value="150">≤ RM 150</option>
+        </select>
+      </div>
+      <div class="filter-group"><label><i class="fa-solid fa-star"></i> Rating Min</label>
+        <select class="fsel" id="f-rating" onchange="renderFixers()">
+          <option value="">Semua</option>
+          <option value="3">3★+</option>
+          <option value="4">4★+</option>
+          <option value="4.5">4.5★+</option>
+          <option value="5">5★ sahaja</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-size:11px;font-weight:700;color:var(--ink2)">Isih:</label>
+        <select class="fsel" id="f-sort" onchange="renderFixers()" style="width:auto">
+          <option value="rating">Rating Tertinggi</option>
+          <option value="price_asc">Harga Rendah</option>
+          <option value="price_desc">Harga Tinggi</option>
+          <option value="jobs">Paling Berpengalaman</option>
+        </select>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="resetFilters()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+    </div>
+  </div>
+  <div class="sh"><h2>Semua Tukang</h2><span id="fixer-count"></span></div>
+  <div class="fixer-grid" id="fixer-grid"><div class="spinner-wrap"><div class="sp"></div></div></div>
+</div>
+
+<!-- ===== FIXER DETAIL ===== -->
+<div class="page" id="page-detail">
+  <button class="btn btn-outline btn-sm" onclick="navTo('home','bni-home');renderFixers()" style="margin-bottom:14px"><i class="fa-solid fa-arrow-left"></i> Balik</button>
+  <div id="detail-cover" class="fdetail-cover"></div>
+  <div class="fdetail-card">
+    <div class="fdetail-top">
+      <div class="fdetail-av" id="det-av"></div>
+      <div style="flex:1">
+        <div class="fdetail-name" id="det-name"></div>
+        <div class="fdetail-spec" id="det-spec"></div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+          <span id="det-badge"></span>
+          <span id="det-avail" style="font-size:12px;font-weight:700"></span>
+        </div>
+      </div>
+    </div>
+    <div class="fdetail-stats">
+      <div class="fdetail-stat"><div class="dsv" id="det-rate">–</div><div class="dsl">RM/jam</div></div>
+      <div class="fdetail-stat"><div class="dsv" id="det-jobs">–</div><div class="dsl">Kerja Siap</div></div>
+      <div class="fdetail-stat"><div class="dsv" id="det-rating">–</div><div class="dsl">Rating</div></div>
+    </div>
+    <div id="det-desc" style="font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:14px"></div>
+    <button class="btn btn-green btn-full" onclick="openWADirect()"><i class="fa-brands fa-whatsapp" style="font-size:17px"></i> Hubungi via WhatsApp</button>
+  </div>
+  <div class="fdetail-card">
+    <h3 style="font-size:14px;font-weight:700;margin-bottom:12px">📸 Gambar Kerja</h3>
+    <div class="portfolio-grid" id="det-portfolio"></div>
+  </div>
+  <div class="fdetail-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <h3 style="font-size:14px;font-weight:700">⭐ Ulasan Pelanggan</h3>
+      <button class="btn btn-primary btn-sm" id="review-btn" onclick="openReviewModal()" style="display:none">+ Ulasan</button>
+    </div>
+    <div id="det-reviews"></div>
+  </div>
+</div>
+
+<!-- ===== POINTS (CLIENT) ===== -->
+<div class="page" id="page-points">
+  <div class="points-banner">
+    <div class="points-left">
+      <h3>⭐ Mata Ganjaran Anda</h3>
+      <div class="pnum" id="pts-total">0</div>
+      <div class="psub">RM 100 kerja = 10 mata</div>
+    </div>
+    <button class="redeem-btn" onclick="openRedeemModal()">Tukar Baucar</button>
+  </div>
+  <div class="card-section">
+    <h3>🎫 Baucar Saya</h3>
+    <div id="voucher-list"><div class="spinner-wrap"><div class="sp"></div></div></div>
+  </div>
+  <div class="card-section">
+    <h3>📊 Sejarah Mata</h3>
+    <div class="pt-history" id="pt-history"><div class="spinner-wrap"><div class="sp"></div></div></div>
+  </div>
+</div>
+
+<!-- ===== LEADERBOARD (FIXER) ===== -->
+<div class="page" id="page-leader">
+  <div style="margin-bottom:16px">
+    <h2 style="font-size:18px;font-weight:700">🏆 Leaderboard Tukang</h2>
+    <p style="font-size:13px;color:var(--ink3)">Tukang terbaik di TukangKu</p>
+  </div>
+  <div class="badge-card">
+    <h3>🏅 Badge Anda</h3>
+    <div class="badge-grid" id="fixer-badges"></div>
+  </div>
+  <div class="card-section">
+    <h3>⭐ Top Rating</h3>
+    <div id="lb-rating"></div>
+  </div>
+  <div class="card-section">
+    <h3>🔨 Paling Berpengalaman</h3>
+    <div id="lb-jobs"></div>
+  </div>
+</div>
+
+<!-- ===== SHARE ===== -->
+<div class="page" id="page-share">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <button class="btn btn-outline btn-sm" onclick="navTo('home','bni-home')"><i class="fa-solid fa-arrow-left"></i></button>
+    <div><h2 style="font-size:17px;font-weight:700">Kongsi Hasil Kerja 📸</h2>
+    <p style="font-size:12px;color:var(--ink3)">Upload gambar & share ke media sosial — dapat mata!</p></div>
+  </div>
+  <div id="share-step1">
+    <div class="setup-card">
+      <h3>📷 Gambar Sebelum & Selepas</h3>
+      <div class="ba-grid">
+        <div class="ba-slot" id="slot-before" onclick="document.getElementById('in-before').click()">
+          <div class="ba-slot-icon">📷</div><div class="ba-slot-txt">SEBELUM</div>
+          <input type="file" id="in-before" accept="image/*" style="display:none" onchange="loadBAImg('before',this)">
+        </div>
+        <div class="ba-slot" id="slot-after" onclick="document.getElementById('in-after').click()">
+          <div class="ba-slot-icon">✨</div><div class="ba-slot-txt">SELEPAS</div>
+          <input type="file" id="in-after" accept="image/*" style="display:none" onchange="loadBAImg('after',this)">
+        </div>
+      </div>
+    </div>
+    <div class="setup-card">
+      <h3>🔧 Maklumat Kerja</h3>
+      <div class="fg autocomplete-wrap">
+        <label>Nama Tukang</label>
+        <input type="text" id="sh-fixer" placeholder="Taip nama tukang..." oninput="searchFixerAuto(this.value)" autocomplete="off">
+        <div class="autocomplete-list" id="auto-list" style="display:none"></div>
+      </div>
+      <div class="fg"><label>Jenis Kerja</label><input type="text" id="sh-job" placeholder="e.g. Paip bocor sudah dibaiki"></div>
+      <div class="fg"><label>Kawasan</label><input type="text" id="sh-area" placeholder="e.g. Tawau, Sabah"></div>
+      <div class="fg"><label>Nilai Kerja (RM) — untuk kira mata</label><input type="number" id="sh-value" placeholder="e.g. 200"></div>
+      <div class="fg"><label>Rating Tukang</label>
+        <div class="star-row" id="sh-stars">
+          <span class="star-pick on" onclick="shPickStar(1)">★</span>
+          <span class="star-pick on" onclick="shPickStar(2)">★</span>
+          <span class="star-pick on" onclick="shPickStar(3)">★</span>
+          <span class="star-pick on" onclick="shPickStar(4)">★</span>
+          <span class="star-pick on" onclick="shPickStar(5)">★</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="generateShareCard()"><i class="fa-solid fa-wand-magic-sparkles"></i> Jana Kad Kongsi</button>
+  </div>
+  <div id="share-step2" style="display:none">
+    <div class="setup-card" style="padding:0;overflow:hidden">
+      <div style="padding:14px 16px 10px"><h3 style="font-size:15px;font-weight:700">✅ Kad Kongsi Anda</h3></div>
+      <div class="share-card-preview" id="share-card-preview">
+        <div class="sc-logo"><div class="sc-logo-icon"><i class="fa-solid fa-wrench"></i></div><div class="sc-logo-txt">Tukang<span>Ku</span></div></div>
+        <div class="sc-imgs">
+          <div class="sc-img" id="sc-before">📷</div>
+          <div class="sc-img" id="sc-after">✨</div>
+          <div class="sc-arrow">→</div>
+        </div>
+        <div class="sc-title" id="sc-title">Kerja selesai!</div>
+        <div class="sc-sub" id="sc-sub">oleh Tukang · Sabah</div>
+        <div class="sc-tags">
+          <span class="sc-tag hl" id="sc-rating-tag">⭐ 5.0</span>
+          <span class="sc-tag">Tukang Tempatan</span>
+          <span class="sc-tag">TukangKu</span>
+        </div>
+        <div class="sc-bottom"><span class="sc-bottom-txt">Cari tukang berdekatan</span><span class="sc-bottom-link">tukangku.netlify.app</span></div>
+      </div>
+    </div>
+    <div class="setup-card" style="background:var(--gold-bg);border-color:#F5DFA0">
+      <h3 style="color:var(--gold-txt)">⭐ Mata Diperoleh</h3>
+      <div style="font-size:28px;font-weight:800;color:var(--gold-txt)" id="pts-earned">+0 mata</div>
+      <div style="font-size:12px;color:var(--amber-txt,#8A5C10);margin-top:4px" id="pts-earned-sub">Berdasarkan nilai kerja</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px">Caption Siap Pakai:</div>
+      <div class="caption-box"><button class="caption-copy-btn" onclick="copyCaption()"><i class="fa-regular fa-copy"></i> Salin</button><span id="caption-text"></span></div>
+    </div>
+    <div class="share-btns" style="margin-bottom:8px">
+      <button class="sbtn sbtn-wa" onclick="shareToWA()"><i class="fa-brands fa-whatsapp" style="font-size:15px"></i> WhatsApp</button>
+      <button class="sbtn sbtn-fb" onclick="shareToFB()"><i class="fa-brands fa-facebook" style="font-size:15px"></i> Facebook</button>
+    </div>
+    <div class="share-btns" style="margin-bottom:12px">
+      <button class="sbtn sbtn-ig" onclick="shareToIG()"><i class="fa-brands fa-instagram" style="font-size:15px"></i> Instagram</button>
+      <button class="sbtn sbtn-copy" onclick="copyCaption()"><i class="fa-regular fa-copy"></i> Salin Caption</button>
+    </div>
+    <button class="btn btn-outline btn-full" onclick="resetShare()"><i class="fa-solid fa-rotate-left"></i> Jana Kad Baru</button>
+  </div>
+</div>
+
+<!-- ===== TUKANG SETUP ===== -->
+<div class="page" id="page-setup">
+  <div style="margin-bottom:16px">
+    <h2 style="font-size:18px;font-weight:700">Dashboard Tukang</h2>
+    <p style="font-size:13px;color:var(--ink3)">Kemaskini profil — pelanggan akan lihat maklumat ini</p>
+  </div>
+  <div class="setup-card">
+    <h3>👤 Maklumat Asas</h3>
+    <div class="fg"><label>Nama Paparan</label><input type="text" id="s-name" placeholder="Nama anda"></div>
+    <div class="fg"><label>No. WhatsApp</label>
+      <div style="display:flex;align-items:center;border:1.5px solid var(--cream3);border-radius:var(--r-sm);overflow:hidden;background:var(--cream);transition:border-color .15s" id="phone-wrap">
+        <div style="padding:10px 12px;background:var(--cream2);border-right:1.5px solid var(--cream3);font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap;display:flex;align-items:center;gap:5px">
+          🇲🇾 +60
+        </div>
+        <input type="tel" id="s-phone" placeholder="12-345 6789" 
+          style="border:none;border-radius:0;background:transparent;flex:1;outline:none;padding:10px 12px;font-size:14px;font-family:'Sora',sans-serif;color:var(--ink)"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+          onfocus="document.getElementById('phone-wrap').style.borderColor='var(--burnt)'"
+          onblur="document.getElementById('phone-wrap').style.borderColor='var(--cream3)'">
+      </div>
+      <div style="font-size:11px;color:var(--ink3);margin-top:4px">Contoh: 123456789 (tanpa sifar pertama)</div>
+    </div>
+    <div class="fg"><label>Kawasan Operasi</label><input type="text" id="s-area" placeholder="e.g. Tawau, Sabah"></div>
+    <div class="fg"><label>Tentang Saya</label><textarea id="s-desc" placeholder="Ceritakan pengalaman dan kemahiran anda..."></textarea></div>
+  </div>
+  <div class="setup-card">
+    <h3>💰 Harga & Kategori</h3>
+    <div class="fg"><label>Harga (RM / jam)</label><input type="number" id="s-rate" placeholder="e.g. 60"></div>
+    <div class="fg"><label>Kategori Kemahiran</label><div class="cat-pick" id="setup-cats"></div></div>
+  </div>
+  <div class="setup-card">
+    <h3>📸 Gambar Kerja (Portfolio)</h3>
+    <div class="img-upload" id="img-drop" onclick="document.getElementById('img-in').click()">
+      <i class="fa-solid fa-camera"></i><p>Klik untuk upload gambar kerja</p><p style="font-size:11px;margin-top:2px">Max 6 gambar</p>
+    </div>
+    <input type="file" id="img-in" accept="image/*" multiple style="display:none" onchange="handlePortfolioImgs(this)">
+    <div class="portfolio-preview" id="portfolio-preview"></div>
+  </div>
+  <div class="setup-card">
+    <h3>🟢 Ketersediaan</h3>
+    <div class="avail-toggle">
+      <span style="font-size:14px;font-weight:500">Saya tersedia untuk kerja sekarang</span>
+      <button class="toggle on" id="avail-toggle" onclick="toggleAvail()"></button>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-full" id="save-btn" onclick="saveProfile()"><i class="fa-solid fa-floppy-disk"></i> Simpan Profil</button>
+</div>
+
+<!-- ===== ADMIN ===== -->
+<div class="page" id="page-admin">
+  <div style="margin-bottom:14px"><h2 style="font-size:18px;font-weight:700;margin-bottom:3px">Panel Admin</h2><p style="font-size:12px;color:var(--ink3)">TukangKu — Kawalan Penuh</p></div>
+  <div class="atabs">
+    <button class="atab active" onclick="swAdmin('ov',this)">Overview</button>
+    <button class="atab" onclick="swAdmin('fixers',this)">Tukang</button>
+    <button class="atab" onclick="swAdmin('users',this)">Pelanggan</button>
+    <button class="atab" onclick="swAdmin('reviews',this)">Ulasan</button>
+    <button class="atab" onclick="swAdmin('points',this)">Point</button>
+    <button class="atab" onclick="swAdmin('leader',this)">Leaderboard</button>
+  </div>
+  <div id="adm-ov">
+    <div class="mgrid">
+      <div class="mcard"><div class="mv" id="adm-tf">–</div><div class="ml">Tukang</div><div class="md md-up">↑ aktif</div></div>
+      <div class="mcard"><div class="mv" id="adm-tu">–</div><div class="ml">Pelanggan</div><div class="md md-up">↑ berdaftar</div></div>
+      <div class="mcard"><div class="mv" id="adm-tr">–</div><div class="ml">Ulasan</div><div class="md md-up">↑ total</div></div>
+      <div class="mcard"><div class="mv" id="adm-tp">–</div><div class="ml">Jumlah Point</div><div class="md md-up">↑ diedarkan</div></div>
+    </div>
+    <div class="two-col">
+      <div class="data-card"><h3>Tukang Mengikut Kategori</h3><div id="adm-cats"></div></div>
+      <div class="data-card"><h3>Ulasan Terkini</h3><div id="adm-recent"></div></div>
+    </div>
+  </div>
+  <div id="adm-fixers" style="display:none">
+    <div class="data-card">
+      <h3 style="display:flex;align-items:center;justify-content:space-between">
+        <span>Semua Tukang</span>
+        <button class="btn btp bts" onclick="openAddFixerModal()"><i class="fa-solid fa-plus"></i> Tambah Tukang</button>
+      </h3> <span style="font-size:11px;color:var(--ink3);font-weight:400">klik untuk suspend/aktif</span></h3><div id="adm-fixers-wrap"><div class="spinner-wrap"><div class="sp"></div></div></div></div>
+  </div>
+  <div id="adm-users" style="display:none">
+    <div class="data-card"><h3>Semua Pelanggan</h3><div id="adm-users-wrap"><div class="spinner-wrap"><div class="sp"></div></div></div></div>
+  </div>
+  <div id="adm-reviews" style="display:none">
+    <div class="data-card"><h3>Semua Ulasan</h3><div id="adm-reviews-wrap"><div class="spinner-wrap"><div class="sp"></div></div></div></div>
+  </div>
+  <div id="adm-points" style="display:none">
+    <div class="data-card"><h3>Rekod Point</h3><div id="adm-points-wrap"><div class="spinner-wrap"><div class="sp"></div></div></div></div>
+  </div>
+  <div id="adm-leader" style="display:none">
+    <div class="two-col">
+      <div class="data-card"><h3>🏆 Top Tukang Rating</h3><div id="adm-lb-rating"></div></div>
+      <div class="data-card"><h3>⭐ Top Pelanggan Point</h3><div id="adm-lb-pts"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROFILE ===== -->
+<div class="page" id="page-profile">
+  <div class="prof-header">
+    <div class="prof-av" id="p-av">?</div>
+    <div><div class="prof-name" id="p-name">–</div><div class="prof-sub" id="p-role">–</div></div>
+  </div>
+  <div class="prof-section">
+    <h3>Maklumat Akaun</h3>
+    <div class="info-row"><span class="ik">Emel</span><span class="iv" id="p-email">–</span></div>
+    <div class="info-row"><span class="ik">Telefon</span><span class="iv" id="p-phone">–</span></div>
+    <div class="info-row"><span class="ik">Kawasan</span><span class="iv" id="p-area">–</span></div>
+    <div class="info-row"><span class="ik">Peranan</span><span class="iv" id="p-roleval">–</span></div>
+    <div class="info-row" id="p-pts-row" style="display:none"><span class="ik">⭐ Mata</span><span class="iv" id="p-pts">0</span></div>
+  </div>
+  <button class="btn btn-danger btn-full" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Log Keluar</button>
+</div>
+
+
+<!-- ===== INBOX ===== -->
+<div class="page" id="page-inbox" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div>
+      <h2 style="font-size:18px;font-weight:700">📬 Peti Mesej</h2>
+      <p style="font-size:12px;color:var(--ink3)">Mesej dari Admin TukangKu</p>
+    </div>
+    <span id="inbox-count" style="font-size:12px;color:var(--ink3)"></span>
+  </div>
+  <div id="inbox-list">
+    <div class="spinner-wrap"><div class="sp"></div></div>
+  </div>
+</div>
+<!-- BOTTOM NAV -->
+<nav class="bnav" id="bnav" style="display:none">
+  <button class="bni active" id="bni-home" onclick="navTo('home','bni-home');renderFixers()"><i class="fa-solid fa-house"></i><span>Utama</span></button>
+  <button class="bni" id="bni-points" onclick="navTo('points','bni-points');loadPoints()" style="display:none"><i class="fa-solid fa-star"></i><span>Mata</span></button>
+  <button class="bni" id="bni-share" onclick="navTo('share','bni-share')" style="display:none"><i class="fa-solid fa-share-nodes"></i><span>Kongsi</span></button>
+  <button class="bni" id="bni-setup" onclick="navTo('setup','bni-setup');loadSetup()" style="display:none"><i class="fa-solid fa-sliders"></i><span>Profil</span></button>
+  <button class="bni" id="bni-leader" onclick="navTo('leader','bni-leader');loadLeaderboard()" style="display:none"><i class="fa-solid fa-trophy"></i><span>Ranking</span></button>
+  <button class="bni" id="bni-admin" onclick="navTo('admin','bni-admin');loadAdmin()" style="display:none"><i class="fa-solid fa-shield-halved"></i><span>Admin</span></button>
+  <button class="bni" id="bni-inbox" style="display:none;position:relative" onclick="navTo('inbox','bni-inbox');loadInbox()">
+    <i class="fa-regular fa-envelope"></i>
+    <div id="inbox-dot" style="display:none;position:absolute;top:2px;right:10px;width:8px;height:8px;background:var(--o);border-radius:50%;border:2px solid #fff"></div>
+    <span>Mesej</span>
+  </button>
+  <button class="bni" id="bni-profile" onclick="navTo('profile','bni-profile')"><i class="fa-regular fa-user"></i><span>Akaun</span></button>
+</nav>
+
+<!-- MODALS -->
+<!-- Review Modal -->
+<div class="overlay" id="review-modal">
+  <div class="modal">
+    <button class="mcl" onclick="closeModal('review-modal')">✕</button>
+    <h3>⭐ Beri Ulasan</h3>
+    <p class="msub" id="rm-sub">Bagaimana perkhidmatan tukang?</p>
+    <div class="fg"><label>Rating</label><div class="star-row" id="star-row"><span class="star-pick on" onclick="pickStar(1)">★</span><span class="star-pick on" onclick="pickStar(2)">★</span><span class="star-pick on" onclick="pickStar(3)">★</span><span class="star-pick on" onclick="pickStar(4)">★</span><span class="star-pick on" onclick="pickStar(5)">★</span></div></div>
+    <div class="fg"><label>Ulasan</label><textarea id="review-txt" placeholder="Ceritakan pengalaman anda..."></textarea></div>
+    <button class="btn btn-primary btn-full" onclick="submitReview()">Hantar Ulasan</button>
+  </div>
+</div>
+
+<!-- Redeem Modal -->
+<div class="overlay" id="redeem-modal">
+  <div class="modal">
+    <button class="mcl" onclick="closeModal('redeem-modal')">✕</button>
+    <h3>🎫 Tukar Mata → Baucar</h3>
+    <p class="msub">Pilih baucar yang anda mahu tukar</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+      <div class="voucher-card" style="cursor:pointer" onclick="redeemVoucher(50,500,'RM 5 diskaun')">
+        <div class="voucher-icon">🎫</div>
+        <div class="voucher-info"><div class="voucher-code">RM 5 DISKAUN</div><div class="voucher-desc">500 mata diperlukan</div></div>
+        <div style="font-weight:700;color:var(--burnt);font-size:14px">500⭐</div>
+      </div>
+      <div class="voucher-card" style="cursor:pointer" onclick="redeemVoucher(10,1000,'RM 10 diskaun')">
+        <div class="voucher-icon">🎟️</div>
+        <div class="voucher-info"><div class="voucher-code">RM 10 DISKAUN</div><div class="voucher-desc">1000 mata diperlukan</div></div>
+        <div style="font-weight:700;color:var(--burnt);font-size:14px">1000⭐</div>
+      </div>
+      <div class="voucher-card" style="cursor:pointer" onclick="redeemVoucher(25,2500,'RM 25 diskaun')">
+        <div class="voucher-icon">🏷️</div>
+        <div class="voucher-info"><div class="voucher-code">RM 25 DISKAUN</div><div class="voucher-desc">2500 mata diperlukan</div></div>
+        <div style="font-weight:700;color:var(--burnt);font-size:14px">2500⭐</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--ink3);text-align:center">Mata anda: <b id="modal-pts">0</b> ⭐</div>
+  </div>
+</div>
+
+<!-- Admin Suspend Modal -->
+<div class="overlay" id="suspend-modal">
+  <div class="modal">
+    <button class="mcl" onclick="closeModal('suspend-modal')">✕</button>
+    <h3 id="suspend-title">Suspend Pengguna</h3>
+    <p class="msub" id="suspend-sub"></p>
+    <div class="fg"><label>Sebab Suspend</label><textarea id="suspend-reason" placeholder="Nyatakan sebab..."></textarea></div>
+    <div class="fg"><label>Tempoh Suspend</label>
+      <select id="suspend-dur" class="fsel">
+        <option value="1">1 hari</option>
+        <option value="7">7 hari</option>
+        <option value="30">30 hari</option>
+        <option value="90">90 hari</option>
+      </select>
+    </div>
+    <button class="btn btn-danger btn-full" onclick="confirmSuspend()">Suspend Sekarang</button>
+  </div>
+</div>
+
+<!-- Admin Message Modal -->
+<div class="overlay" id="msg-modal">
+  <div class="modal">
+    <button class="mcl" onclick="closeModal('msg-modal')">✕</button>
+    <h3>💬 Hantar Mesej</h3>
+    <p class="msub" id="msg-to"></p>
+    <div class="fg"><label>Subjek</label><input type="text" id="msg-subject" placeholder="Tajuk mesej"></div>
+    <div class="fg"><label>Mesej</label><textarea id="msg-body" placeholder="Tulis mesej anda..."></textarea></div>
+    <button class="btn btn-primary btn-full" onclick="sendAdminMsg()">Hantar Mesej</button>
+  </div>
+</div>
+
+<!-- Admin Adjust Points Modal -->
+<div class="overlay" id="pts-modal">
+  <div class="modal">
+    <button class="mcl" onclick="closeModal('pts-modal')">✕</button>
+    <h3>⭐ Ubah Mata Pelanggan</h3>
+    <p class="msub" id="pts-modal-sub"></p>
+    <div class="fg"><label>Jumlah Mata (+/-)</label><input type="number" id="pts-adjust-val" placeholder="e.g. 100 atau -50"></div>
+    <div class="fg"><label>Sebab</label><input type="text" id="pts-adjust-reason" placeholder="e.g. Bonus, Penalti..."></div>
+    <button class="btn btn-primary btn-full" onclick="confirmAdjustPoints()">Kemaskini Mata</button>
+  </div>
+</div>
+
+
+<!-- LOGIN PROMPT MODAL -->
+<div class="overlay" id="login-prompt-modal">
+  <div class="modal" style="text-align:center;max-width:340px">
+    <div style="font-size:48px;margin-bottom:12px">🔒</div>
+    <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Log Masuk Diperlukan</h3>
+    <p class="msub" id="login-prompt-msg" style="margin-bottom:20px">Sila log masuk atau daftar untuk teruskan.</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-primary btn-full" onclick="closeModal('login-prompt-modal');showPage('login')">
+        <i class="fa-solid fa-right-to-bracket"></i> Log Masuk
+      </button>
+      <button class="btn btn-outline btn-full" onclick="closeModal('login-prompt-modal');showPage('register')">
+        <i class="fa-solid fa-user-plus"></i> Daftar Percuma
+      </button>
+      <button class="btn btn-ghost btn-full btn-sm" onclick="closeModal('login-prompt-modal')" style="color:var(--ink3)">
+        Kembali semak tukang
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ADD FIXER MODAL -->
+<div class="overlay" id="add-fixer-modal">
+  <div class="modal" style="max-width:460px;max-height:90vh;overflow-y:auto">
+    <button class="mcl" onclick="closeModal('add-fixer-modal')">✕</button>
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:4px">➕ Tambah Tukang Baru</h3>
+    <p class="msub">Tambah tukang terus dari dashboard admin</p>
+    <div class="err" id="af-err" style="display:none"></div>
+    <div class="fg">
+      <label>Nama Penuh</label>
+      <input type="text" id="af-name" placeholder="Nama tukang">
+    </div>
+    <div class="fg">
+      <label>No. WhatsApp</label>
+      <div style="display:flex;align-items:center;border:1.5px solid var(--cr3);border-radius:var(--rs);overflow:hidden;background:var(--cr)" id="af-pw">
+        <div style="padding:9px 11px;background:var(--cr2);border-right:1.5px solid var(--cr3);font-size:13px;font-weight:700;color:var(--ink2)">🇲🇾 +60</div>
+        <input type="tel" id="af-phone" placeholder="123456789"
+          style="border:none;background:transparent;flex:1;outline:none;padding:9px 11px;font-size:13px;font-family:inherit;color:var(--ink)"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fg">
+        <label>Kawasan</label>
+        <input type="text" id="af-area" placeholder="e.g. Tawau" value="Tawau">
+      </div>
+      <div class="fg">
+        <label>Harga (RM/jam)</label>
+        <input type="number" id="af-rate" placeholder="e.g. 60">
+      </div>
+    </div>
+    <div class="fg">
+      <label>Kategori Kemahiran</label>
+      <div id="af-cats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px"></div>
+    </div>
+    <div class="fg">
+      <label>Tentang Tukang (Pilihan)</label>
+      <textarea id="af-desc" placeholder="Pengalaman dan kemahiran..." style="min-height:70px;border:1.5px solid var(--cr3);border-radius:var(--rs);padding:9px 11px;font-size:13px;font-family:inherit;width:100%;outline:none;resize:vertical;background:var(--cr);color:var(--ink)"></textarea>
+    </div>
+    <div style="background:var(--blb,#E4EEFA);border-radius:var(--rs);padding:11px 13px;margin:10px 0;font-size:12px;color:var(--blt,#0E2E5C);line-height:1.6">
+      <i class="fa-solid fa-circle-info"></i> Profil tukang terus aktif selepas ditambah. Tukang boleh daftar sendiri kemudian untuk kemaskini profil.
+    </div>
+    <button class="btn btp btf" id="af-btn" onclick="adminAddFixer()">
+      <i class="fa-solid fa-plus"></i> Tambah Tukang
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SURL='https://fiuzisgphfelizlqrxid.supabase.co';
+const SKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpdXppc2dwaGZlbGl6bHFyeGlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNTgyNTcsImV4cCI6MjA5NDgzNDI1N30.IOQupJXi78DL_JnxucfpdNs-hKQ9AeyUXNEvT5ughpQ';
+let sb;
+
+// STATE
+let currentUser=null,currentProfile=null,selectedRole='client';
+let activeFilter='All',selectedCats=[],portfolioImgs=[],isAvail=true;
+let currentFixer=null,pickedStar=5,shStar=5,imgBefore=null,imgAfter=null;
+let selectedFixerForShare=null,adminTarget=null;
+
+const CATS=[
+  {id:'Plumbing',ms:'Paip',icon:'🔧'},
+  {id:'Electrical',ms:'Elektrik',icon:'⚡'},
+  {id:'Carpentry',ms:'Kayu',icon:'🪚'},
+  {id:'Painting',ms:'Cat',icon:'🎨'},
+  {id:'Cleaning',ms:'Bersih',icon:'🧹'},
+  {id:'Other',ms:'Lain-lain',icon:'🛠️'},
+];
+const AVC=[
+  {bg:'#EEEDFE',tx:'#3C3489'},{bg:'#E1F5EE',tx:'#085041'},
+  {bg:'#FAEEDA',tx:'#633806'},{bg:'#FAECE7',tx:'#712B13'},
+  {bg:'#E6F1FB',tx:'#0C447C'},{bg:'#EAF3DE',tx:'#1C4A2C'},
+];
+const BADGES=[
+  {id:'newcomer',icon:'🌟',name:'Newcomer',req:'Daftar akaun',minJobs:0},
+  {id:'rising',icon:'🔥',name:'Rising Star',req:'5 kerja selesai',minJobs:5},
+  {id:'pro',icon:'💎',name:'Pro Tukang',req:'20 kerja selesai',minJobs:20},
+  {id:'expert',icon:'🏆',name:'Expert',req:'50 kerja selesai',minJobs:50},
+  {id:'toprated',icon:'⭐',name:'Top Rated',req:'Rating 4.8+',minRating:4.8},
+  {id:'trusted',icon:'🛡️',name:'Trusted',req:'Rating 4.9+',minRating:4.9},
+];
+
+// ROUTING
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');p.style.display='none';});
+  var el=document.getElementById('page-'+id);
+  if(el){el.classList.add('active');el.style.display='block';}
+}
+function navTo(id,bni){showPage(id);document.querySelectorAll('.bni').forEach(b=>b.classList.remove('active'));document.getElementById(bni)?.classList.add('active');}
+function goHome(){
+  if(!currentUser){showPage('home');renderFixers();return;}
+  if(currentProfile?.role==='fixer'){navTo('setup','bni-setup');loadSetup();}
+  else if(currentProfile?.role==='admin'){navTo('admin','bni-admin');loadAdmin();}
+  else{navTo('home','bni-home');renderFixers();}
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// AUTH
+async function doLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  const err=document.getElementById('lerr');
+  const btn=document.getElementById('login-btn');
+  if(!email||!pass){err.textContent='Sila isi emel dan kata laluan.';err.classList.add('show');return;}
+  btn.disabled=true;btn.textContent='Memproses...';
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  btn.disabled=false;btn.innerHTML="<i class='fa-solid fa-right-to-bracket'></i> Log Masuk";
+  if(error){err.textContent='Emel atau kata laluan salah.';err.classList.add('show');return;}
+  err.classList.remove('show');
+  await loadProfile(data.user);
+}
+
+async function doRegister(){
+  const name=document.getElementById('r-name').value.trim();
+  const email=document.getElementById('r-email').value.trim();
+  const pass=document.getElementById('r-pass').value;
+  var rawRPhone=document.getElementById('r-phone').value.trim().replace(/[^0-9]/g,'');
+  var phone=rawRPhone?'+60'+rawRPhone:'';
+  const area=document.getElementById('r-area').value.trim()||'Tawau, Sabah';
+  const err=document.getElementById('rerr');
+  const btn=document.getElementById('reg-btn');
+  if(!name||!email||!pass){err.textContent='Sila isi semua maklumat.';err.classList.add('show');return;}
+  if(pass.length<6){err.textContent='Kata laluan min. 6 aksara.';err.classList.add('show');return;}
+  btn.disabled=true;btn.textContent='Mendaftar...';
+  const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,phone,area,role:selectedRole}}});
+  btn.disabled=false;btn.innerHTML="<i class='fa-solid fa-user-plus'></i> Daftar Sekarang";
+  if(error){err.textContent='Ralat: '+error.message;err.classList.add('show');return;}
+  err.classList.remove('show');
+  showToast('Akaun berjaya dibuat!');
+  if(data.user) await loadProfile(data.user);
+  else showPage('login');
+}
+
+async function loadProfile(user){
+  currentUser=user;
+  const {data}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  currentProfile=data||{id:user.id,name:user.user_metadata?.name||user.email,phone:user.user_metadata?.phone||'',area:user.user_metadata?.area||'Tawau, Sabah',role:user.user_metadata?.role||'client',points:0,status:'active'};
+  setupUI();
+}
+
+function setupUI(){
+  const u=currentProfile;
+  const init=u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('nav-pill').style.display='flex';
+  var guestBtns=document.getElementById('guest-nav-btns');
+  if(guestBtns) guestBtns.style.display='none';
+  var guestCta=document.getElementById('guest-cta');
+  if(guestCta) guestCta.style.display='none';
+  document.getElementById('nav-av').textContent=init;
+  document.getElementById('nav-name').textContent=u.name.split(' ')[0];
+  document.getElementById('bnav').style.display='flex';
+  const isClient=u.role==='client';
+  const isFixer=u.role==='fixer';
+  const isAdmin=u.role==='admin';
+  document.getElementById('bni-points').style.display=isClient?'':'none';
+  document.getElementById('bni-share').style.display=isClient?'':'none';
+  document.getElementById('bni-setup').style.display=isFixer?'':'none';
+  document.getElementById('bni-leader').style.display=isFixer?'':'none';
+  document.getElementById('bni-admin').style.display=isAdmin?'':'none';
+  // Show points in nav for clients
+  if(isClient){
+    document.getElementById('nav-points').style.display='flex';
+    document.getElementById('nav-pts').textContent=u.points||0;
+  }
+  // Profile page
+  document.getElementById('p-av').textContent=init;
+  document.getElementById('p-name').textContent=u.name;
+  document.getElementById('p-role').textContent={client:'Pelanggan',fixer:'Tukang',admin:'Admin'}[u.role]||u.role;
+  document.getElementById('p-email').textContent=currentUser.email;
+  document.getElementById('p-phone').textContent=u.phone||'–';
+  document.getElementById('p-area').textContent=u.area||'–';
+  document.getElementById('p-roleval').textContent={client:'Pelanggan',fixer:'Tukang',admin:'Admin'}[u.role]||u.role;
+  if(isClient){
+    document.getElementById('p-pts-row').style.display='flex';
+    document.getElementById('p-pts').textContent=(u.points||0)+' mata';
+  }
+  goHome();
+  checkUnreadMsgs();
+}
+
+async function logout(){
+  await sb.auth.signOut();
+  currentUser=null;currentProfile=null;
+  document.getElementById('nav-pill').style.display='none';
+  var guestBtns=document.getElementById('guest-nav-btns');
+  if(guestBtns) guestBtns.style.display='flex';
+  var guestCta=document.getElementById('guest-cta');
+  if(guestCta) guestCta.style.display='flex';
+  document.getElementById('nav-points').style.display='none';
+  document.getElementById('bnav').style.display='none';
+  showPage('login');showToast('Berjaya log keluar.');
+}
+function selRole(r){selectedRole=r;document.getElementById('rc').classList.toggle('sel',r==='client');document.getElementById('rf').classList.toggle('sel',r==='fixer');}
+
+// BROWSE FIXERS
+function renderCatChips(){
+  var all=[{id:'All',ms:'Semua',icon:'✨'}].concat(CATS);
+  var container=document.getElementById('cat-chips');
+  container.innerHTML='';
+  all.forEach(function(c){
+    var d=document.createElement('div');
+    d.className='chip'+(c.id===activeFilter?' active':'');
+    d.innerHTML=c.icon+' '+c.ms;
+    d.setAttribute('data-catid',c.id);
+    d.onclick=function(){setFilter(this.getAttribute('data-catid'));};
+    container.appendChild(d);
+  });
+}
+function setFilter(c){activeFilter=c;renderCatChips();renderFixers();}
+function resetFilters(){
+  ['f-area','f-price','f-rating'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-sort').value='rating';
+  document.getElementById('search-in').value='';
+  activeFilter='All';renderFixers();
+}
+
+async function renderFixers(){
+  renderCatChips();
+  var q=(document.getElementById('search-in')||{}).value||'';
+  q=q.toLowerCase();
+  var fArea=(document.getElementById('f-area')||{}).value||'';
+  var fPrice=parseFloat((document.getElementById('f-price')||{}).value)||0;
+  var fRating=parseFloat((document.getElementById('f-rating')||{}).value)||0;
+  var fSort=((document.getElementById('f-sort')||{}).value)||'rating';
+  document.getElementById('fixer-grid').innerHTML='<div class="spinner-wrap"><div class="sp"></div></div>';
+  var res=await sb.from('fixers').select('*').eq('status','active');
+  var fixers=res.data||[];
+  if(activeFilter!=='All') fixers=fixers.filter(function(f){return (f.categories||[]).includes(activeFilter);});
+  if(q) fixers=fixers.filter(function(f){return (f.name||'').toLowerCase().includes(q)||(f.speciality||'').toLowerCase().includes(q)||(f.area||'').toLowerCase().includes(q);});
+  if(fArea) fixers=fixers.filter(function(f){return (f.area||'').includes(fArea);});
+  if(fPrice) fixers=fixers.filter(function(f){return (f.rate||0)<=fPrice;});
+  if(fRating) fixers=fixers.filter(function(f){return (f.rating||0)>=fRating;});
+  if(fSort==='rating') fixers.sort(function(a,b){return (b.rating||0)-(a.rating||0);});
+  else if(fSort==='price_asc') fixers.sort(function(a,b){return (a.rate||0)-(b.rate||0);});
+  else if(fSort==='price_desc') fixers.sort(function(a,b){return (b.rate||0)-(a.rate||0);});
+  else if(fSort==='jobs') fixers.sort(function(a,b){return (b.jobs_done||0)-(a.jobs_done||0);});
+  document.getElementById('fixer-count').textContent=fixers.length+' tukang';
+  var rcRes=await sb.from('reviews').select('*',{count:'exact',head:true});
+  var avg=fixers.length?(fixers.reduce(function(s,f){return s+(f.rating||0);},0)/fixers.length).toFixed(1):'–';
+  document.getElementById('st-fixers').textContent=fixers.length;
+  document.getElementById('st-reviews').textContent=rcRes.count||0;
+  document.getElementById('st-rating').textContent=avg!=='–'?avg+'★':'–';
+  if(!fixers.length){document.getElementById('fixer-grid').innerHTML='<div class="empty" style="grid-column:1/-1"><i class="fa-solid fa-search"></i><p>Tiada tukang ditemui.</p></div>';return;}
+  var html='';
+  for(var i=0;i<fixers.length;i++){
+    var f=fixers[i];
+    var c=AVC[i%AVC.length];
+    var cat=CATS.find(function(x){return x.id===(f.categories||[])[0];});
+    var badge=getBadgeIcon(f);
+    var init=(f.name||'?').split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
+    var imgHtml=f.portfolio_images&&f.portfolio_images.length
+      ? '<img src="'+f.portfolio_images[0]+'">'
+      : '<span>'+(cat?cat.icon:'🛠️')+'</span>';
+    var badgeHtml=badge?'<div class="badge-pin">'+badge+'</div>':'';
+    var avDot='<div class="avail-dot '+(f.available?'dot-y':'dot-n')+'"></div>';
+    html+='<div class="fcard" onclick="showFixerDetail(\''+f.id+'\')">';
+    html+='<div class="fcard-img">'+imgHtml+avDot+badgeHtml+'</div>';
+    html+='<div class="fcard-body">';
+    html+='<div class="fcard-av-row">';
+    html+='<div class="fcard-av" style="background:'+c.bg+';color:'+c.tx+'">'+init+'</div>';
+    html+='<div><div class="fcard-name">'+(f.name||'–')+'</div><div class="fcard-spec">'+(f.speciality||'')+'</div></div>';
+    html+='</div>';
+    html+='<div class="fcard-row">';
+    html+='<div class="fcard-rating"><span>★</span> '+(f.rating||'–')+' ('+(f.jobs_done||0)+')</div>';
+    html+='<div class="fcard-price">RM '+(f.rate||'–')+'/j</div>';
+    html+='</div>';
+    html+='<div class="fcard-area"><i class="fa-solid fa-location-dot" style="font-size:10px"></i> '+(f.area||'–')+'</div>';
+    html+='<button class="wa-btn" onclick="event.stopPropagation();quickWA(\''+encodeURIComponent(f.phone||'')+'\',\''+encodeURIComponent(f.name||'')+'\')">';
+    html+='<i class="fa-brands fa-whatsapp"></i> Hubungi WhatsApp</button>';
+    html+='</div></div>';
+  }
+  document.getElementById('fixer-grid').innerHTML=html;
+}
+
+function getBadgeIcon(f){
+  if((f.jobs_done||0)>=50) return'🏆';
+  if((f.jobs_done||0)>=20) return'💎';
+  if((f.rating||0)>=4.9) return'🛡️';
+  if((f.rating||0)>=4.8) return'⭐';
+  if((f.jobs_done||0)>=5) return'🔥';
+  return'';
+}
+
+function quickWA(phone,name){
+  if(!currentUser){
+    showLoginPrompt('Sila log masuk atau daftar untuk menghubungi tukang.');
+    return;
+  }
+  var p=typeof phone==='string'&&phone.includes('%')?decodeURIComponent(phone):phone;
+  var n=typeof name==='string'&&name.includes('%')?decodeURIComponent(name):name;
+  if(!p){showToast('Nombor telefon tidak tersedia.');return;}
+  var num=p.replace(/\D/g,'');
+  var msg=encodeURIComponent('Salam '+n+', saya jumpa profil anda di TukangKu. Boleh saya tanya pasal perkhidmatan anda?');
+  window.open('https://wa.me/'+num+'?text='+msg,'_blank');
+}
+
+async function showFixerDetail(fixerId){
+  showPage('detail');
+  const {data:f}=await sb.from('fixers').select('*').eq('id',fixerId).maybeSingle();
+  if(!f){showToast('Tukang tidak dijumpai.');return;}
+  currentFixer=f;
+  const ci=parseInt(fixerId)%6||0;
+  const c=AVC[ci];
+  if(f.portfolio_images?.length){document.getElementById('detail-cover').innerHTML=`<img src="${f.portfolio_images[0]}">`;}
+  else{const cat=CATS.find(x=>x.id===(f.categories||[])[0]);document.getElementById('detail-cover').innerHTML=`<span style="font-size:60px">${cat?.icon||'🛠️'}</span>`;}
+  const av=document.getElementById('det-av');
+  av.textContent=(f.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  av.style.cssText=`background:${c.bg};color:${c.tx};width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0`;
+  document.getElementById('det-name').textContent=f.name||'–';
+  document.getElementById('det-spec').textContent=(f.speciality||'–')+' · '+(f.area||'–');
+  document.getElementById('det-rate').textContent='RM '+(f.rate||'–');
+  document.getElementById('det-jobs').textContent=f.jobs_done||0;
+  document.getElementById('det-rating').textContent=(f.rating||'–')+'★';
+  document.getElementById('det-desc').textContent=f.description||'';
+  document.getElementById('det-badge').textContent=getBadgeIcon(f);
+  document.getElementById('det-avail').textContent=f.available?'● Tersedia':'● Sibuk';
+  document.getElementById('det-avail').style.color=f.available?'var(--green)':'var(--red-txt)';
+  if(f.portfolio_images&&f.portfolio_images.length){var ph='';f.portfolio_images.forEach(function(img){ph+='<div class="port-img"><img src="'+img+'" onclick="window.open(this.src,&quot;_blank&quot;)"></div>';});document.getElementById('det-portfolio').innerHTML=ph;}
+  else{document.getElementById('det-portfolio').innerHTML='<div class="empty" style="grid-column:1/-1;padding:14px"><i class="fa-regular fa-image"></i><p>Tiada portfolio</p></div>';}
+  document.getElementById('review-btn').style.display=(currentUser&&currentProfile?.role==='client')?'':'none';
+  await loadFixerReviews(f.id);
+}
+
+async function loadFixerReviews(fixerId){
+  document.getElementById('det-reviews').innerHTML='<div class="spinner-wrap" style="padding:16px"><div class="sp"></div></div>';
+  const {data}=await sb.from('reviews').select('*').eq('fixer_id',fixerId).order('created_at',{ascending:false});
+  const reviews=data||[];
+  if(!reviews.length){document.getElementById('det-reviews').innerHTML='<div class="empty" style="padding:14px"><i class="fa-regular fa-star"></i><p>Belum ada ulasan</p></div>';return;}
+  var rh='';reviews.forEach(function(r){rh+='<div class="review-card"><div class="review-top"><span class="reviewer">'+r.reviewer_name+'</span><span class="review-stars">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</span></div><div class="review-txt">'+(r.review_text||'–')+'</div><div class="review-date">'+new Date(r.created_at).toLocaleDateString('ms-MY')+'</div></div>';});document.getElementById('det-reviews').innerHTML=rh;
+}
+
+function openWADirect(){
+  if(!currentUser){showLoginPrompt('Sila log masuk atau daftar untuk menghubungi tukang.');return;}
+  if(currentFixer) quickWA(currentFixer.phone||'',currentFixer.name||'');
+}
+
+function openReviewModal(){
+  if(!currentUser||!currentFixer)return;
+  pickedStar=5;
+  document.getElementById('rm-sub').textContent='Ulasan untuk: '+currentFixer.name;
+  document.getElementById('review-txt').value='';
+  pickStar(5);
+  document.getElementById('review-modal').classList.add('open');
+}
+function pickStar(n){pickedStar=n;document.querySelectorAll('#star-row .star-pick').forEach((s,i)=>s.classList.toggle('on',i<n));}
+
+async function submitReview(){
+  if(!currentUser||!currentFixer)return;
+  const txt=document.getElementById('review-txt').value.trim();
+  if(!txt){showToast('Sila tulis ulasan anda.');return;}
+  const {error}=await sb.from('reviews').insert({fixer_id:currentFixer.id,reviewer_id:currentUser.id,reviewer_name:currentProfile.name,rating:pickedStar,review_text:txt});
+  if(error){showToast('Ralat: '+error.message);return;}
+  const {data:allR}=await sb.from('reviews').select('rating').eq('fixer_id',currentFixer.id);
+  if(allR?.length){const avg=parseFloat((allR.reduce((s,r)=>s+r.rating,0)/allR.length).toFixed(1));await sb.from('fixers').update({rating:avg,jobs_done:allR.length}).eq('id',currentFixer.id);}
+  closeModal('review-modal');showToast('Ulasan berjaya dihantar! ⭐');
+  await loadFixerReviews(currentFixer.id);
+}
+
+async function loadPoints(){
+  if(!currentUser)return;
+  const {data:profile}=await sb.from('profiles').select('points').eq('id',currentUser.id).maybeSingle();
+  const pts=profile?.points||0;
+  document.getElementById('pts-total').textContent=pts;
+  document.getElementById('modal-pts').textContent=pts;
+  document.getElementById('nav-pts').textContent=pts;
+  const {data:vouchers}=await sb.from('vouchers').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+  const vlist=vouchers||[];
+  var vh='';vlist.forEach(function(v){vh+='<div class="voucher-card '+(v.status!=='active'?'voucher-used':'')+'"><div class="voucher-icon">'+(v.status==='active'?'🎫':'✅')+'</div><div class="voucher-info"><div class="voucher-code">'+v.code+'</div><div class="voucher-desc">'+v.discount+' diskaun</div><div class="voucher-exp">Tamat: '+new Date(v.expires_at).toLocaleDateString('ms-MY')+' · '+(v.status==='active'?'Aktif':'Digunakan')+'</div></div></div>';});document.getElementById('voucher-list').innerHTML=vlist.length?vh:'<div class="empty" style="padding:16px"><i class="fa-solid fa-ticket"></i><p>Tiada baucar lagi. Tukar mata anda!</p></div>';
+  const {data:hist}=await sb.from('point_transactions').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20);
+  var hh='';(hist||[]).forEach(function(h){hh+='<div class="pt-row"><div class="pt-icon '+(h.type==='earn'?'pt-earn':h.type==='redeem'?'pt-redeem':'pt-adjust')+'">'+(h.type==='earn'?'⭐':h.type==='redeem'?'🎫':'⚡')+'</div><div class="pt-info"><div class="pt-reason">'+(h.reason||'–')+'</div><div class="pt-date">'+new Date(h.created_at).toLocaleDateString('ms-MY')+'</div></div><div class="pt-val '+h.type+'">'+(h.points>0?'+':'')+h.points+' mata</div></div>';});document.getElementById('pt-history').innerHTML=(hist||[]).length?hh:'<div class="empty" style="padding:16px"><i class="fa-solid fa-clock-rotate-left"></i><p>Tiada rekod lagi</p></div>';
+}
+
+function openRedeemModal(){document.getElementById('modal-pts').textContent=currentProfile?.points||0;document.getElementById('redeem-modal').classList.add('open');}
+
+async function redeemVoucher(discount,pointsNeeded,desc){
+  const pts=currentProfile?.points||0;
+  if(pts<pointsNeeded){showToast(`Mata tidak mencukupi. Perlukan ${pointsNeeded} mata.`);return;}
+  closeModal('redeem-modal');
+  const code='TK'+Math.random().toString(36).slice(2,8).toUpperCase();
+  const newPts=pts-pointsNeeded;
+  await sb.from('profiles').update({points:newPts}).eq('id',currentUser.id);
+  await sb.from('vouchers').insert({user_id:currentUser.id,code,discount:`RM ${discount}`,points_used:pointsNeeded,status:'active'});
+  await sb.from('point_transactions').insert({user_id:currentUser.id,points:-pointsNeeded,type:'redeem',reason:`Tukar baucar ${desc}`});
+  currentProfile.points=newPts;
+  document.getElementById('nav-pts').textContent=newPts;
+  showToast(`Baucar ${code} berjaya! 🎫`);loadPoints();
+}
+
+async function addPoints(userId,points,reason,jobValue){
+  const {data:p}=await sb.from('profiles').select('points,total_spent').eq('id',userId).maybeSingle();
+  const newPts=(p?.points||0)+points;
+  const newSpent=(p?.total_spent||0)+(jobValue||0);
+  await sb.from('profiles').update({points:newPts,total_spent:newSpent}).eq('id',userId);
+  await sb.from('point_transactions').insert({user_id:userId,points,type:'earn',reason,job_value:jobValue});
+  return newPts;
+}
+
+async function searchFixerAuto(q){
+  if(!q||q.length<2){document.getElementById('auto-list').style.display='none';return;}
+  var res=await sb.from('fixers').select('id,name,speciality,area').ilike('name','%'+q+'%').limit(5);
+  var fixers=res.data||[];
+  var list=document.getElementById('auto-list');
+  if(!fixers.length){list.style.display='none';return;}
+  var al='';
+  fixers.forEach(function(f,i){
+    var c=AVC[i%AVC.length];
+    var fi=String(f.id);
+    var fn=(f.name||'').replace(/'/g,'');
+    var fa=(f.area||'').replace(/'/g,'');
+    var init=(f.name||'?').split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
+    al+='<div class="autocomplete-item" onclick="selectFixerAuto(\''+fi+'\',\''+fn+'\',\''+fa+'\')"><div class="autocomplete-av" style="background:'+c.bg+';color:'+c.tx+'">'+init+'</div><div><div class="autocomplete-name">'+f.name+'</div><div class="autocomplete-spec">'+(f.speciality||'')+'</div></div></div>';
+  });
+  list.innerHTML=al;
+  list.style.display='block';
+}
+
+async function selectFixerAuto(id,name,area){
+  document.getElementById('sh-fixer').value=name;
+  document.getElementById('auto-list').style.display='none';
+  selectedFixerForShare={id,name};
+  if(area) document.getElementById('sh-area').value=area;
+}
+
+function loadBAImg(type,input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const data=e.target.result;
+    const slot=document.getElementById(type==='before'?'slot-before':'slot-after');
+    slot.innerHTML='';
+    const img=document.createElement('img');img.src=data;img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+    const lbl=document.createElement('div');lbl.className='ba-slot-label';lbl.textContent=type==='before'?'SEBELUM':'SELEPAS';
+    slot.appendChild(img);slot.appendChild(lbl);slot.classList.add('filled');
+    if(type==='before') imgBefore=data; else imgAfter=data;
+  };
+  reader.readAsDataURL(file);
+}
+
+function shPickStar(n){shStar=n;document.querySelectorAll('#sh-stars .star-pick').forEach((s,i)=>s.classList.toggle('on',i<n));}
+
+async function generateShareCard(){
+  const fixer=document.getElementById('sh-fixer').value.trim()||'Tukang';
+  const job=document.getElementById('sh-job').value.trim()||'Kerja selesai!';
+  const area=document.getElementById('sh-area').value.trim()||'Sabah';
+  const val=parseFloat(document.getElementById('sh-value').value)||0;
+  if(!imgBefore&&!imgAfter){showToast('Sila upload sekurang-kurangnya satu gambar.');return;}
+  document.getElementById('sc-before').innerHTML=imgBefore?'<img src="'+imgBefore+'" style="width:100%;height:100%;object-fit:cover">':'<span>📷</span>';
+  document.getElementById('sc-after').innerHTML=imgAfter?'<img src="'+imgAfter+'" style="width:100%;height:100%;object-fit:cover">':'<span>✨</span>';
+  document.getElementById('sc-title').textContent=job;
+  document.getElementById('sc-sub').textContent=`oleh ${fixer} · ${area}`;
+  document.getElementById('sc-rating-tag').textContent=`⭐ ${shStar}.0`;
+  const ptsEarned=val?Math.floor(val/100)*10:0;
+  document.getElementById('pts-earned').textContent=`+${ptsEarned} mata`;
+  document.getElementById('pts-earned-sub').textContent=val?`Berdasarkan nilai kerja RM ${val}`:'Isi nilai kerja untuk kira mata';
+  const hashtags=`#TukangKu #TukangTempatan #${area.replace(/\W/g,'')} #TukangSabah #HomeRepair`;
+  const caption=`${'★'.repeat(shStar)} ${job}!\n\nAlhamdulillah kerja siap sempurna oleh ${fixer} dari TukangKu 🔨\n\n📍 ${area}\n⭐ Rating: ${shStar}/5${val?`\n💰 Nilai kerja: RM ${val}`:''}${ptsEarned?`\n🎯 Dapat ${ptsEarned} mata ganjaran!`:''}\n\nCari tukang berdekatan? Lawati TukangKu!\n🔗 tukangku.netlify.app\n\n${hashtags}`;
+  document.getElementById('caption-text').textContent=caption;
+  if(currentUser&&currentProfile?.role==='client'&&ptsEarned>0){
+    const newPts=await addPoints(currentUser.id,ptsEarned,`Kerja selesai: ${job}`,val);
+    currentProfile.points=newPts;
+    document.getElementById('nav-pts').textContent=newPts;
+    document.getElementById('pts-earned').textContent=`+${ptsEarned} mata (Jumlah: ${newPts} ⭐)`;
+    showToast(`Tahniah! +${ptsEarned} mata diperoleh! ⭐`);
+  }
+  document.getElementById('share-step1').style.display='none';
+  document.getElementById('share-step2').style.display='block';
+}
+
+function resetShare(){
+  imgBefore=null;imgAfter=null;shStar=5;selectedFixerForShare=null;
+  document.getElementById('share-step1').style.display='block';
+  document.getElementById('share-step2').style.display='none';
+  resetSlot('slot-before','📷','SEBELUM','in-before','before');
+  resetSlot('slot-after','✨','SELEPAS','in-after','after');
+  ['sh-fixer','sh-job','sh-area','sh-value'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('#sh-stars .star-pick').forEach(s=>s.classList.add('on'));
+}
+function resetSlot(slotId,icon,label,inputId,type){
+  const slot=document.getElementById(slotId);slot.classList.remove('filled');slot.innerHTML='';
+  const ic=document.createElement('div');ic.className='ba-slot-icon';ic.textContent=icon;
+  const lb=document.createElement('div');lb.className='ba-slot-txt';lb.textContent=label;
+  const inp=document.createElement('input');inp.type='file';inp.id=inputId;inp.accept='image/*';inp.style.display='none';
+  inp.onchange=function(){loadBAImg(type,this);};
+  slot.appendChild(ic);slot.appendChild(lb);slot.appendChild(inp);
+}
+function copyCaption(){navigator.clipboard.writeText(document.getElementById('caption-text').textContent).then(()=>showToast('Caption disalin! ✅'));}
+function shareToWA(){window.open('https://wa.me/?text='+encodeURIComponent(document.getElementById('caption-text').textContent),'_blank');}
+function shareToFB(){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent('https://tukangku.netlify.app'),'_blank');}
+function shareToIG(){copyCaption();showToast('Caption disalin! Buka Instagram dan tampal. 📸');}
+
+async function loadLeaderboard(){
+  var res=await sb.from('fixers').select('*').order('rating',{ascending:false});
+  var all=res.data||[];
+  var myFixer=all.find(function(f){return f.profile_id===currentUser?.id;});
+  var avbgs=['#FFD700','#C0C0C0','#CD7F32'];
+  var avcls=['#7A5800','#444','#fff'];
+  if(myFixer){
+    var bh='';
+    BADGES.forEach(function(b){
+      var earned=(b.minJobs!==undefined&&(myFixer.jobs_done||0)>=b.minJobs)||(b.minRating!==undefined&&(myFixer.rating||0)>=b.minRating);
+      bh+='<div class="badge-item '+(earned?'earned':'')+'"><span class="badge-icon">'+b.icon+'</span><div class="badge-name">'+b.name+'</div><div class="badge-req">'+b.req+'</div></div>';
+    });
+    document.getElementById('fixer-badges').innerHTML=bh;
+  }
+  var lr='';
+  all.slice(0,5).forEach(function(f,i){
+    lr+='<div class="leaderboard-row"><div class="lb-rank '+(i<3?'lb-'+(i+1):'lb-other')+'"'+(i<3?' style="background:'+avbgs[i]+';color:'+avcls[i]+'"':'')+'>'+( i+1)+'</div>';
+    lr+='<div class="lb-info"><div class="lb-name">'+f.name+'</div><div class="lb-sub">'+(f.speciality||'')+' · '+(f.area||'')+'</div></div>';
+    lr+='<div class="lb-val">'+(f.rating||'–')+'★</div></div>';
+  });
+  document.getElementById('lb-rating').innerHTML=lr;
+  var byJobs=all.slice().sort(function(a,b){return (b.jobs_done||0)-(a.jobs_done||0);});
+  var lj='';
+  byJobs.slice(0,5).forEach(function(f,i){
+    lj+='<div class="leaderboard-row"><div class="lb-rank '+(i<3?'lb-'+(i+1):'lb-other')+'"'+(i<3?' style="background:'+avbgs[i]+';color:'+avcls[i]+'"':'')+'>'+( i+1)+'</div>';
+    lj+='<div class="lb-info"><div class="lb-name">'+f.name+'</div><div class="lb-sub">'+(f.speciality||'')+'</div></div>';
+    lj+='<div class="lb-val">'+(f.jobs_done||0)+' kerja</div></div>';
+  });
+  document.getElementById('lb-jobs').innerHTML=lj;
+}
+
+function renderSetupCats(){var sh='';CATS.forEach(function(c){sh+='<div class="co'+(selectedCats.includes(c.id)?' sel':'')+'" onclick="toggleCat(\''+c.id+'\',this)"><span class="ci">'+c.icon+'</span><span class="cn">'+c.ms+'</span></div>';});document.getElementById('setup-cats').innerHTML=sh;}
+function toggleCat(id,el){if(selectedCats.includes(id)) selectedCats=selectedCats.filter(c=>c!==id);else selectedCats.push(id);el.classList.toggle('sel',selectedCats.includes(id));}
+function toggleAvail(){isAvail=!isAvail;const b=document.getElementById('avail-toggle');b.classList.toggle('on',isAvail);b.classList.toggle('off',!isAvail);}
+
+async function loadSetup(){
+  if(!currentUser)return;renderSetupCats();
+  const {data}=await sb.from('fixers').select('*').eq('profile_id',currentUser.id).maybeSingle();
+  if(data){
+    document.getElementById('s-name').value=data.name||'';var dp=data.phone||'';if(dp.startsWith('+60'))dp=dp.slice(3);else if(dp.startsWith('60'))dp=dp.slice(2);document.getElementById('s-phone').value=dp;
+    document.getElementById('s-area').value=data.area||'';document.getElementById('s-desc').value=data.description||'';
+    document.getElementById('s-rate').value=data.rate||'';selectedCats=data.categories||[];
+    isAvail=data.available!==false;portfolioImgs=data.portfolio_images||[];
+    const avBtn=document.getElementById('avail-toggle');avBtn.classList.toggle('on',isAvail);avBtn.classList.toggle('off',!isAvail);
+    renderSetupCats();renderPortfolioPreview();
+  } else {
+    document.getElementById('s-name').value=currentProfile?.name||'';
+    document.getElementById('s-phone').value=currentProfile?.phone||'';
+    document.getElementById('s-area').value=currentProfile?.area||'';
+  }
+}
+
+function handlePortfolioImgs(input){
+  const files=Array.from(input.files).slice(0,6-portfolioImgs.length);
+  files.forEach(f=>{const r=new FileReader();r.onload=e=>{portfolioImgs.push(e.target.result);renderPortfolioPreview();};r.readAsDataURL(f);});
+}
+function renderPortfolioPreview(){
+  var pp='';portfolioImgs.forEach(function(img,i){pp+='<div class="pp-wrap"><img src="'+img+'" class="pp-img"><button class="pp-del" onclick="portfolioImgs.splice('+i+',1);renderPortfolioPreview()">✕</button></div>';});document.getElementById('portfolio-preview').innerHTML=pp;
+  document.getElementById('img-drop').classList.toggle('has-img',portfolioImgs.length>0);
+}
+
+async function saveProfile(){
+  if(!currentUser)return;
+  const name=document.getElementById('s-name').value.trim();var rawPhone=document.getElementById('s-phone').value.trim().replace(/[^0-9]/g,'');var phone=rawPhone?'+60'+rawPhone:'';
+  const area=document.getElementById('s-area').value.trim();const desc=document.getElementById('s-desc').value.trim();
+  const rate=parseFloat(document.getElementById('s-rate').value)||0;
+  if(!name||!phone||!rate){showToast('Sila isi nama, telefon dan harga.');return;}
+  const btn=document.getElementById('save-btn');btn.disabled=true;btn.textContent='Menyimpan...';
+  const catNames=selectedCats.map(id=>CATS.find(c=>c.id===id)?.ms||id).join(', ');
+  const payload={profile_id:currentUser.id,name,phone,area,description:desc,rate,speciality:catNames,categories:selectedCats,available:isAvail,portfolio_images:portfolioImgs,status:'active'};
+  const {data:ex}=await sb.from('fixers').select('id,rating,jobs_done').eq('profile_id',currentUser.id).maybeSingle();
+  let error;
+  if(ex){({error}=await sb.from('fixers').update({...payload,rating:ex.rating,jobs_done:ex.jobs_done}).eq('profile_id',currentUser.id));}
+  else{({error}=await sb.from('fixers').insert({...payload,rating:0,jobs_done:0}));}
+  btn.disabled=false;btn.innerHTML="<i class='fa-solid fa-floppy-disk'></i> Simpan Profil";
+  if(error){showToast('Ralat: '+error.message);return;}
+  showToast('✅ Profil berjaya disimpan!');
+}
+
+function makeAdminRow(f,i,avbgs,avtxts,type){
+  var init=(f.name||"?").split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+  var bg=avbgs[i%5],tx=avtxts[i%5];
+  var isActive=(f.status||"active")==="active";
+  var id=String(f.id||""),pid=String(f.profile_id||"");
+  if(!adminTargets) adminTargets={};
+  adminTargets[id]={id:id,pid:pid,name:f.name||"",points:f.points||0,type:type};
+  var suspended=isActive
+    ? "<button class=\"act-btn act-suspend\" onclick=\"adminAction(&quot;suspend&quot;,&quot;"+id+"&quot;)\">Suspend</button>"
+    : "<button class=\"act-btn act-activate\" onclick=\"adminAction(&quot;activate&quot;,&quot;"+id+"&quot;)\">Aktifkan</button>";
+  var msgBtn="<button class=\"act-btn act-msg\" onclick=\"adminAction(&quot;msg&quot;,&quot;"+id+"&quot;)\">Mesej</button>";
+  var ptsBtn="<button class=\"act-btn act-pts\" onclick=\"adminAction(&quot;pts&quot;,&quot;"+id+"&quot;)\">Mata</button>";
+  var statusPill="<span class=\"pill "+(isActive?"pill-active":"pill-suspended")+"\">"+( isActive?"Aktif":"Suspend")+"</span>";
+  var avCell="<div class=\"ucell\"><div class=\"mav\" style=\"background:"+bg+";color:"+tx+"\">"+init+"</div><span style=\"color:var(--ink);font-weight:500\">"+(f.name||"")+"</span></div>";
+  var actions="<div class=\"action-btns\">"+suspended+msgBtn+(type!=="fixer"?ptsBtn:"")+"</div>";
+  if(type==="fixer"){
+    return "<tr><td>"+avCell+"</td><td style=\"font-weight:700;color:var(--burnt)\">RM"+(f.rate||"–")+"/j</td><td>"+(f.rating||"–")+"&#9733;</td><td>"+statusPill+"</td><td>"+actions+"</td></tr>";
+  }
+  return "<tr><td>"+avCell+"</td><td>"+(f.area||"–")+"</td><td style=\"font-weight:700;color:#B8860B\">&#11088;"+(f.points||0)+"</td><td>"+statusPill+"</td><td>"+actions+"</td></tr>";
+}
+
+let adminTargets={};
+function adminAction(action,id){
+  var t=adminTargets[id];
+  if(!t){console.warn("adminTargets miss:",id,Object.keys(adminTargets));return;}
+  if(action==="suspend"||action==="suspend") openSuspendModal(t.type,t.id,t.name);
+  else if(action==="activate") activateUser(t.type,t.id);
+  else if(action==="msg") openMsgModal(t.pid||t.id,t.name);
+  else if(action==="pts") openPtsModal(t.id,t.name,t.points);
+}
+
+
+function adminSuspend(type,id,name){openSuspendModal(type,id,name);}
+function adminMsg(uid,name){openMsgModal(uid,name);}
+function adminPts(uid,name,pts){openPtsModal(uid,name,pts);}
+
+async function loadAdmin(){
+  var res=await Promise.all([
+    sb.from('fixers').select('*').order('rating',{ascending:false}),
+    sb.from('profiles').select('*').order('created_at',{ascending:false}),
+    sb.from('reviews').select('*').order('created_at',{ascending:false}),
+    sb.from('point_transactions').select('points'),
+  ]);
+  var AF=res[0].data||[], AU=res[1].data||[], AR=res[2].data||[], AP=res[3].data||[];
+  var totalPts=AP.filter(function(p){return p.points>0;}).reduce(function(s,p){return s+p.points;},0);
+  document.getElementById('adm-tf').textContent=AF.length;
+  document.getElementById('adm-tu').textContent=AU.filter(function(u){return u.role==='client';}).length;
+  document.getElementById('adm-tr').textContent=AR.length;
+  document.getElementById('adm-tp').textContent=totalPts;
+
+  var maxC=1;
+  CATS.forEach(function(c){var cnt=AF.filter(function(f){return (f.categories||[]).includes(c.id);}).length;if(cnt>maxC)maxC=cnt;});
+  var catsHtml='<div style="display:flex;flex-direction:column;gap:7px">';
+  CATS.forEach(function(c){
+    var cnt=AF.filter(function(f){return (f.categories||[]).includes(c.id);}).length;
+    catsHtml+='<div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span>'+c.icon+' '+c.ms+'</span><span style="font-weight:700">'+cnt+'</span></div>';
+    catsHtml+='<div style="height:5px;background:var(--cream2);border-radius:3px"><div style="height:100%;background:var(--burnt);border-radius:3px;width:'+(cnt/maxC*100)+'%"></div></div></div>';
+  });
+  catsHtml+='</div>';
+  document.getElementById('adm-cats').innerHTML=catsHtml;
+
+  var recentHtml='';
+  AR.slice(0,4).forEach(function(r){
+    recentHtml+='<div style="padding:7px 0;border-bottom:1px solid var(--cream3);font-size:12px">';
+    recentHtml+='<div style="display:flex;justify-content:space-between"><span style="font-weight:600">'+r.reviewer_name+'</span>';
+    recentHtml+='<span style="color:#F5A623">'+'★'.repeat(r.rating)+'</span></div>';
+    recentHtml+='<div style="color:var(--ink3)">'+(r.review_text||'–')+'</div></div>';
+  });
+  document.getElementById('adm-recent').innerHTML=recentHtml||'<p style="font-size:12px;color:var(--ink3)">Tiada ulasan.</p>';
+
+  var avbgs=['#FAECE7','#E1F5EE','#E6F1FB','#FAEEDA','#EAF3DE'];
+  var avtxts=['#712B13','#085041','#0C447C','#633806','#1C4A2C'];
+
+  var fixersHtml='<table class="dtbl"><thead><tr><th>Nama</th><th>Harga</th><th>Rating</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>';
+  AF.forEach(function(f,i){ fixersHtml+=makeAdminRow(f,i,avbgs,avtxts,'fixer'); });
+  fixersHtml+='</tbody></table>';
+  document.getElementById('adm-fixers-wrap').innerHTML=AF.length?fixersHtml:'<div class="empty" style="padding:20px"><p>Tiada tukang lagi.</p></div>';
+
+  var clients=AU.filter(function(u){return u.role==='client';});
+  var usersHtml='<table class="dtbl"><thead><tr><th>Nama</th><th>Kawasan</th><th>Mata</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>';
+  clients.forEach(function(u,i){ usersHtml+=makeAdminRow(u,i,avbgs,avtxts,'client'); });
+  usersHtml+='</tbody></table>';
+  document.getElementById('adm-users-wrap').innerHTML=clients.length?usersHtml:'<div class="empty" style="padding:20px"><p>Tiada pelanggan lagi.</p></div>';
+
+  var reviewsHtml='<table class="dtbl"><thead><tr><th>Pengulas</th><th>Rating</th><th>Ulasan</th><th>Tarikh</th></tr></thead><tbody>';
+  AR.forEach(function(r){
+    reviewsHtml+='<tr><td style="font-weight:600;color:var(--ink)">'+r.reviewer_name+'</td>';
+    reviewsHtml+='<td style="color:#F5A623;font-weight:700">'+'★'.repeat(r.rating)+'</td>';
+    reviewsHtml+='<td style="color:var(--ink2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(r.review_text||'–')+'</td>';
+    reviewsHtml+='<td style="color:var(--ink3)">'+new Date(r.created_at).toLocaleDateString('ms-MY')+'</td></tr>';
+  });
+  reviewsHtml+='</tbody></table>';
+  document.getElementById('adm-reviews-wrap').innerHTML=AR.length?reviewsHtml:'<div class="empty" style="padding:20px"><p>Tiada ulasan lagi.</p></div>';
+
+  var ptRes=await sb.from('point_transactions').select('*').order('created_at',{ascending:false}).limit(30);
+  var ptsFull=ptRes.data||[];
+  var ptsHtml='<table class="dtbl"><thead><tr><th>User ID</th><th>Mata</th><th>Jenis</th><th>Sebab</th><th>Tarikh</th></tr></thead><tbody>';
+  ptsFull.forEach(function(p){
+    ptsHtml+='<tr><td style="color:var(--ink3);font-size:10px">'+((p.user_id||'–').slice(0,12))+'...</td>';
+    ptsHtml+='<td style="font-weight:700;color:'+(p.points>0?'var(--green)':'var(--red-txt)')+'">'+(p.points>0?'+':'')+p.points+'</td>';
+    ptsHtml+='<td><span class="pill '+(p.type==='earn'?'pill-active':p.type==='redeem'?'pill-suspended':'pill-new')+'">'+p.type+'</span></td>';
+    ptsHtml+='<td style="color:var(--ink2);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(p.reason||'–')+'</td>';
+    ptsHtml+='<td style="color:var(--ink3)">'+new Date(p.created_at).toLocaleDateString('ms-MY')+'</td></tr>';
+  });
+  ptsHtml+='</tbody></table>';
+  document.getElementById('adm-points-wrap').innerHTML=ptsFull.length?ptsHtml:'<div class="empty" style="padding:20px"><p>Tiada rekod point lagi.</p></div>';
+
+  var topF=AF.slice().sort(function(a,b){return (b.rating||0)-(a.rating||0);}).slice(0,5);
+  var topP=clients.slice().sort(function(a,b){return (b.points||0)-(a.points||0);}).slice(0,5);
+  var lba=['#FFD700','#C0C0C0','#CD7F32'], lbc=['#7A5800','#444','#fff'];
+  var lbRatingHtml='', lbPtsHtml='';
+  topF.forEach(function(f,i){
+    lbRatingHtml+='<div class="leaderboard-row"><div class="lb-rank '+(i<3?'lb-'+(i+1):'lb-other')+'"'+(i<3?' style="background:'+lba[i]+';color:'+lbc[i]+'"':'')+'>'+( i+1)+'</div>';
+    lbRatingHtml+='<div class="lb-info"><div class="lb-name">'+f.name+'</div><div class="lb-sub">'+(f.jobs_done||0)+' kerja</div></div>';
+    lbRatingHtml+='<div class="lb-val">'+(f.rating||'–')+'★</div></div>';
+  });
+  topP.forEach(function(u,i){
+    lbPtsHtml+='<div class="leaderboard-row"><div class="lb-rank '+(i<3?'lb-'+(i+1):'lb-other')+'"'+(i<3?' style="background:'+lba[i]+';color:'+lbc[i]+'"':'')+'>'+( i+1)+'</div>';
+    lbPtsHtml+='<div class="lb-info"><div class="lb-name">'+u.name+'</div><div class="lb-sub">'+(u.area||'–')+'</div></div>';
+    lbPtsHtml+='<div class="lb-val">⭐'+(u.points||0)+'</div></div>';
+  });
+  document.getElementById('adm-lb-rating').innerHTML=lbRatingHtml;
+  document.getElementById('adm-lb-pts').innerHTML=lbPtsHtml;
+}
+
+function swAdmin(tab,btn){
+  ['ov','fixers','users','reviews','points','leader'].forEach(t=>document.getElementById('adm-'+t).style.display=t===tab?'':'none');
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+}
+
+function openSuspendModal(type,id,name){
+  adminTarget={type,id,name};
+  document.getElementById('suspend-title').textContent=`Suspend ${name}`;
+  document.getElementById('suspend-reason').value='';
+  document.getElementById('suspend-modal').classList.add('open');
+}
+async function confirmSuspend(){
+  if(!adminTarget)return;
+  const reason=document.getElementById('suspend-reason').value.trim();
+  const days=parseInt(document.getElementById('suspend-dur').value)||7;
+  const until=new Date(Date.now()+days*86400000).toISOString();
+  if(adminTarget.type==='fixer') await sb.from('fixers').update({status:'suspended',suspend_reason:reason,suspend_until:until}).eq('id',adminTarget.id);
+  else await sb.from('profiles').update({status:'suspended',suspend_reason:reason,suspend_until:until}).eq('id',adminTarget.id);
+  closeModal('suspend-modal');showToast(`${adminTarget.name} disuspend ${days} hari.`);loadAdmin();
+}
+async function activateUser(type,id){
+  if(type==='fixer') await sb.from('fixers').update({status:'active',suspend_reason:null,suspend_until:null}).eq('id',id);
+  else await sb.from('profiles').update({status:'active',suspend_reason:null,suspend_until:null}).eq('id',id);
+  showToast('Pengguna berjaya diaktifkan semula.');loadAdmin();
+}
+function openMsgModal(userId,name){
+  adminTarget={userId,name};
+  document.getElementById('msg-to').textContent=`Kepada: ${name}`;
+  document.getElementById('msg-subject').value='';document.getElementById('msg-body').value='';
+  document.getElementById('msg-modal').classList.add('open');
+}
+async function sendAdminMsg(){
+  if(!adminTarget)return;
+  const subject=document.getElementById('msg-subject').value.trim();
+  const msg=document.getElementById('msg-body').value.trim();
+  if(!msg){showToast('Sila tulis mesej.');return;}
+  await sb.from('admin_messages').insert({to_user_id:adminTarget.userId,subject,message:msg,from_admin:true});
+  closeModal('msg-modal');showToast(`Mesej dihantar kepada ${adminTarget.name}!`);
+}
+function openPtsModal(userId,name,currentPts){
+  adminTarget={userId,name,currentPts};
+  document.getElementById('pts-modal-sub').textContent=`${name} — Mata semasa: ${currentPts} ⭐`;
+  document.getElementById('pts-adjust-val').value='';document.getElementById('pts-adjust-reason').value='';
+  document.getElementById('pts-modal').classList.add('open');
+}
+async function confirmAdjustPoints(){
+  if(!adminTarget)return;
+  const val=parseInt(document.getElementById('pts-adjust-val').value)||0;
+  const reason=document.getElementById('pts-adjust-reason').value.trim()||'Pelarasan admin';
+  if(!val){showToast('Sila masukkan nilai mata.');return;}
+  const {data:p}=await sb.from('profiles').select('points').eq('id',adminTarget.userId).maybeSingle();
+  const newPts=Math.max(0,(p?.points||0)+val);
+  await sb.from('profiles').update({points:newPts}).eq('id',adminTarget.userId);
+  await sb.from('point_transactions').insert({user_id:adminTarget.userId,points:val,type:'adjust',reason:`Admin: ${reason}`});
+  closeModal('pts-modal');showToast(`Mata ${adminTarget.name}: ${val>0?'+':''}${val} (Jumlah: ${newPts})`);loadAdmin();
+}
+
+function showLoginPrompt(msg){
+  document.getElementById('login-prompt-msg').textContent=msg||'Sila log masuk atau daftar untuk teruskan.';
+  document.getElementById('login-prompt-modal').classList.add('open');
+}
+
+
+async function loadInbox(){
+  if(!currentUser) return;
+  document.getElementById('inbox-list').innerHTML='<div class="spinner-wrap"><div class="sp"></div></div>';
+  var res=await sb.from('admin_messages').select('*').eq('to_user_id',currentUser.id).order('created_at',{ascending:false});
+  var msgs=res.data||[];
+  var unread=msgs.filter(function(m){return !m.read;}).length;
+  document.getElementById('inbox-count').textContent=msgs.length+' mesej'+(unread>0?' ('+unread+' belum baca)':'');
+  if(!msgs.length){
+    document.getElementById('inbox-list').innerHTML='<div class="empty"><i class="fa-regular fa-envelope"></i><p>Tiada mesej lagi.</p></div>';
+    return;
+  }
+  var html='';
+  msgs.forEach(function(m){
+    html+='<div class="msg-card '+(m.read?'':'unread')+'" onclick="markMsgRead('+m.id+',this)">';
+    html+='<div class="msg-top"><div class="msg-subject">'+(m.read?'':'<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--o);margin-right:6px;vertical-align:middle"></span>')+(m.subject||'Mesej dari Admin')+'</div>';
+    html+='<div class="msg-date">'+new Date(m.created_at).toLocaleDateString('ms-MY')+'</div></div>';
+    html+='<div class="msg-from"><i class="fa-solid fa-shield-halved"></i> Admin TukangKu</div>';
+    html+='<div class="msg-body">'+(m.message||'')+'</div></div>';
+  });
+  document.getElementById('inbox-list').innerHTML=html;
+  if(unread>0){
+    await sb.from('admin_messages').update({read:true}).eq('to_user_id',currentUser.id).eq('read',false);
+    document.getElementById('inbox-dot').style.display='none';
+  }
+}
+
+async function markMsgRead(id,el){
+  el.classList.remove('unread');
+  await sb.from('admin_messages').update({read:true}).eq('id',id);
+}
+
+async function checkUnreadMsgs(){
+  if(!currentUser||currentProfile.role==='admin') return;
+  var res=await sb.from('admin_messages').select('id',{count:'exact',head:true}).eq('to_user_id',currentUser.id).eq('read',false);
+  if((res.count||0)>0) document.getElementById('inbox-dot').style.display='block';
+}
+
+
+var afCats=[];
+
+function openAddFixerModal(){
+  afCats=[];
+  ['af-name','af-phone','af-area','af-desc'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('af-area').value='Tawau';
+  document.getElementById('af-rate').value='';
+  document.getElementById('af-err').style.display='none';
+  var cEl=document.getElementById('af-cats');
+  cEl.innerHTML='';
+  CATS.forEach(function(c){
+    var d=document.createElement('div');
+    d.style.cssText='border:1.5px solid var(--cr3);border-radius:var(--rs);padding:8px 5px;text-align:center;cursor:pointer;background:var(--cr);transition:all .15s';
+    d.innerHTML='<div style="font-size:18px;margin-bottom:3px">'+c.icon+'</div><div style="font-size:10px;font-weight:600;color:var(--ink2)">'+c.ms+'</div>';
+    d.dataset.id=c.id;
+    d.onclick=function(){
+      var id=this.dataset.id;
+      var idx=afCats.indexOf(id);
+      if(idx>=0){
+        afCats.splice(idx,1);
+        this.style.borderColor='var(--cr3)';
+        this.style.background='var(--cr)';
+      } else {
+        afCats.push(id);
+        this.style.borderColor='var(--o)';
+        this.style.background='var(--ob)';
+      }
+    };
+    cEl.appendChild(d);
+  });
+  document.getElementById('add-fixer-modal').classList.add('open');
+}
+
+async function adminAddFixer(){
+  var name=document.getElementById('af-name').value.trim();
+  var raw=document.getElementById('af-phone').value.trim().replace(/[^0-9]/g,'');
+  var phone=raw?'+60'+raw:'';
+  var area=document.getElementById('af-area').value.trim()||'Tawau';
+  var rate=parseFloat(document.getElementById('af-rate').value)||0;
+  var desc=document.getElementById('af-desc').value.trim();
+  var err=document.getElementById('af-err');
+  if(!name||!phone||!rate||afCats.length===0){
+    err.textContent='Sila isi nama, telefon, harga dan pilih kategori.';
+    err.style.display='block';
+    return;
+  }
+  var btn=document.getElementById('af-btn');
+  btn.disabled=true;btn.textContent='Menyimpan...';
+  var catNames=afCats.map(function(id){var c=CATS.find(function(x){return x.id===id;});return c?c.ms:id;}).join(', ');
+  var res=await sb.from('fixers').insert({
+    name:name,phone:phone,area:area,rate:rate,
+    description:desc,speciality:catNames,categories:afCats,
+    available:true,rating:0,jobs_done:0,status:'active',
+    portfolio_images:[],added_by_admin:true
+  });
+  btn.disabled=false;
+  btn.innerHTML='<i class="fa-solid fa-plus"></i> Tambah Tukang';
+  if(res.error){err.textContent='Ralat: '+res.error.message;err.style.display='block';return;}
+  err.style.display='none';
+  closeModal('add-fixer-modal');
+  showToast('Tukang '+name+' berjaya ditambah! ✅');
+  loadAdmin();
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+
+async function init(){
+  // Warn if opened as file:// - must use a web server
+  if(location.protocol==='file:'){
+    document.body.innerHTML='<div style="font-family:sans-serif;padding:40px;text-align:center;max-width:500px;margin:0 auto"><div style="font-size:48px;margin-bottom:16px">⚠️</div><h2 style="color:#C94F1A;margin-bottom:12px">Tidak boleh dibuka terus</h2><p style="color:#555;line-height:1.6;margin-bottom:20px">Fail ini mesti dihost melalui server web. Sila upload ke <strong>Netlify</strong> atau guna <strong>Live Server</strong> dalam VS Code.</p><div style="background:#FDF0E8;border-radius:12px;padding:16px;font-size:13px;color:#712B13"><b>Cara:</b><br>1. Pergi ke <a href=\"https://app.netlify.com/drop\" target=\"_blank\" style=\"color:#C94F1A\">app.netlify.com/drop</a><br>2. Rename fail jadi <code>index.html</code><br>3. Masukkan dalam folder & drag ke Netlify</div></div>';
+    return;
+  }
+  sb=window.supabase.createClient(SURL,SKEY,{global:{headers:{'Accept':'application/json'}}});
+  renderCatChips();
+  const {data:{session}}=await sb.auth.getSession();
+  if(session?.user){await loadProfile(session.user);}
+  else{
+    showPage('home');
+    renderFixers();
+    renderCatChips();
+  }
+  sb.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_IN'&&session?.user&&!currentUser) await loadProfile(session.user);});
+  document.addEventListener('click',e=>{if(!e.target.closest('.autocomplete-wrap')) document.getElementById('auto-list').style.display='none';});
+}
+window.addEventListener('load',init);
+</script>
+</body>
+</html>
